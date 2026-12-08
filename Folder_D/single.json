@@ -1,0 +1,260 @@
+{
+  "mastercard" : {
+    "basicInformation" : [ {
+      "GlobalReferenceNo" : "20261023132018",
+      "CBSCustomerId" : "00000092852780329",
+      "Program_name" : "IMG",
+      "account_no" : "00000099444271776",
+      "numberOf_Account" : "1"
+    } ],
+    "customerDetails" : [ {
+      "customerFirst_Name" : "Ravi",
+      "customerMiddle_Name" : "Rajendra",
+      "customerLast_Name" : "kumar",
+      "mobile_No" : "9748636733",
+      "email_Id" : "testing@gmail.com",
+      "home_branch" : "01292",
+      "identityproof_type" : "Aadhar Card",
+      "identityproof_ID" : "007896234000",
+      "pan_status" : "Yes",
+      "pan_aadharlinkagestatus" : "Yes",
+      "customer_privilege" : "IDFC One",
+      "Customer_category" : "NORMAL"
+    } ],
+    "cardInformation" : [ {
+      "emboss_name" : "Ravi Kumar",
+      "emboss_vendor" : "MCT"
+    } ],
+    "accountInformation" : [ {
+      "product_code" : "0004567",
+      "account_type" : "SAVING",
+      "account_status" : "Active"
+    } ],
+    "communicationInformation" : [ {
+      "residence_address_line1" : "Room no 213",
+      "residence_address_line2" : "Main Street",
+      "residence_address_line3" : "Near Anamala School",
+      "residence_country" : "India",
+      "residence_state" : "Tamil Nadu",
+      "residence_city_name" : "Chennai",
+      "residence_postal_code" : "600008",
+      "residence_contact_no1" : "9974678987",
+      "residence_contact_no2" : "9778468902"
+    } ]
+  },
+  "visa" : {
+    "basicInformation" : [ {
+      "GlobalReferenceNo" : "20260915125522",
+      "CBSCustomerId" : "00000075232358978",
+      "Program_name" : "IVG",
+      "account_no" : "00000072919528442",
+      "numberOf_Account" : "1"
+    } ],
+    "customerDetails" : [ {
+      "customerFirst_Name" : "Ravi",
+      "customerMiddle_Name" : "Rajendra",
+      "customerLast_Name" : "kumar",
+      "mobile_No" : "9748636733",
+      "email_Id" : "testing@gmail.com",
+      "home_branch" : "01292",
+      "identityproof_type" : "Aadhar Card",
+      "identityproof_ID" : "007896234000",
+      "pan_status" : "Yes",
+      "pan_aadharlinkagestatus" : "Yes",
+      "customer_privilege" : "IDFC One",
+      "Customer_category" : "NORMAL"
+    } ],
+    "cardInformation" : [ {
+      "emboss_name" : "Ravi Kumar",
+      "emboss_vendor" : "MCT"
+    } ],
+    "accountInformation" : [ {
+      "product_code" : "0004567",
+      "account_type" : "SAVING",
+      "account_status" : "Active"
+    } ],
+    "communicationInformation" : [ {
+      "residence_address_line1" : "Room no 213",
+      "residence_address_line2" : "Main Street",
+      "residence_address_line3" : "Near Anamala School",
+      "residence_country" : "India",
+      "residence_state" : "Tamil Nadu",
+      "residence_city_name" : "Chennai",
+      "residence_postal_code" : "600008",
+      "residence_contact_no1" : "9974678987",
+      "residence_contact_no2" : "9778468902"
+    } ]
+  },
+  "VIPMASTERCARD" : {
+    "basicInformation" : [ {
+      "GlobalReferenceNo" : "20261125175241",
+      "CBSCustomerId" : "00000061336885573",
+      "Program_name" : "IMG",
+      "account_no" : "00000037753824611",
+      "numberOf_Account" : "1"
+    } ],
+    "customerDetails" : [ {
+      "customerFirst_Name" : "vipmastercard",
+      "customerMiddle_Name" : "Rajendra",
+      "customerLast_Name" : "kumar",
+      "mobile_No" : "9748636733",
+      "email_Id" : "testing@gmail.com",
+      "home_branch" : "01292",
+      "identityproof_type" : "Aadhar Card",
+      "identityproof_ID" : "007896234000",
+      "pan_status" : "Yes",
+      "pan_aadharlinkagestatus" : "Yes",
+      "customer_privilege" : "IDFC One",
+      "Customer_category" : "VIP - VIP"
+    } ],
+    "cardInformation" : [ {
+      "emboss_name" : "Ravi Kumar",
+      "emboss_vendor" : "MCT"
+    } ],
+    "accountInformation" : [ {
+      "product_code" : "0004567",
+      "account_type" : "SAVING",
+      "account_status" : "Active"
+    } ],
+    "communicationInformation" : [ {
+      "residence_address_line1" : "Room no 213",
+      "residence_address_line2" : "Main Street",
+      "residence_address_line3" : "Near Anamala School",
+      "residence_country" : "India",
+      "residence_state" : "Tamil Nadu",
+      "residence_city_name" : "Chennai",
+      "residence_postal_code" : "600008",
+      "residence_contact_no1" : "9974678987",
+      "residence_contact_no2" : "9778468902"
+    } ]
+  },
+  "VIPVISA" : {
+    "basicInformation" : [ {
+      "GlobalReferenceNo" : "20261125180218",
+      "CBSCustomerId" : "00000087848811384",
+      "Program_name" : "IVG",
+      "account_no" : "00000038984063378",
+      "numberOf_Account" : "1"
+    } ],
+    "customerDetails" : [ {
+      "customerFirst_Name" : "VIPVIS",
+      "customerMiddle_Name" : "Rajendra",
+      "customerLast_Name" : "kumar",
+      "mobile_No" : "9748636733",
+      "email_Id" : "testing@gmail.com",
+      "home_branch" : "01292",
+      "identityproof_type" : "Aadhar Card",
+      "identityproof_ID" : "007896234000",
+      "pan_status" : "Yes",
+      "pan_aadharlinkagestatus" : "Yes",
+      "customer_privilege" : "IDFC One",
+      "Customer_category" : "VIP"
+    } ],
+    "cardInformation" : [ {
+      "emboss_name" : "VIPVISAA",
+      "emboss_vendor" : "MCT"
+    } ],
+    "accountInformation" : [ {
+      "product_code" : "0004567",
+      "account_type" : "SAVING",
+      "account_status" : "Active"
+    } ],
+    "communicationInformation" : [ {
+      "residence_address_line1" : "Room no 213",
+      "residence_address_line2" : "Main Street",
+      "residence_address_line3" : "Near Anamala School",
+      "residence_country" : "India",
+      "residence_state" : "Tamil Nadu",
+      "residence_city_name" : "Chennai",
+      "residence_postal_code" : "600008",
+      "residence_contact_no1" : "9974678987",
+      "residence_contact_no2" : "9778468902"
+    } ]
+  },
+  "VIPRUPAY" : {
+    "basicInformation" : [ {
+      "GlobalReferenceNo" : "20260915125522",
+      "CBSCustomerId" : "00000091119548592",
+      "Program_name" : "PRS",
+      "account_no" : "00000084656445994",
+      "numberOf_Account" : "1"
+    } ],
+    "customerDetails" : [ {
+      "customerFirst_Name" : "VIPRUPAY",
+      "customerMiddle_Name" : "Rajendra",
+      "customerLast_Name" : "kumar",
+      "mobile_No" : "9748636733",
+      "email_Id" : "testing@gmail.com",
+      "home_branch" : "01292",
+      "identityproof_type" : "Aadhar Card",
+      "identityproof_ID" : "007896234000",
+      "pan_status" : "Yes",
+      "pan_aadharlinkagestatus" : "Yes",
+      "customer_privilege" : "IDFC One",
+      "Customer_category" : "NORMAL"
+    } ],
+    "cardInformation" : [ {
+      "emboss_name" : "VIPRUPAY",
+      "emboss_vendor" : "MCT"
+    } ],
+    "accountInformation" : [ {
+      "product_code" : "0004567",
+      "account_type" : "SAVING",
+      "account_status" : "Active"
+    } ],
+    "communicationInformation" : [ {
+      "residence_address_line1" : "Room no 213",
+      "residence_address_line2" : "Main Street",
+      "residence_address_line3" : "Near Anamala School",
+      "residence_country" : "India",
+      "residence_state" : "Tamil Nadu",
+      "residence_city_name" : "Chennai",
+      "residence_postal_code" : "600008",
+      "residence_contact_no1" : "9974678987",
+      "residence_contact_no2" : "9778468902"
+    } ]
+  },
+  "RUPAY" : {
+    "basicInformation" : [ {
+      "GlobalReferenceNo" : "20260915125522",
+      "CBSCustomerId" : "00000091119548592",
+      "Program_name" : "PRS",
+      "account_no" : "00000084656445994",
+      "numberOf_Account" : "1"
+    } ],
+    "customerDetails" : [ {
+      "customerFirst_Name" : "vipvis",
+      "customerMiddle_Name" : "Rajendra",
+      "customerLast_Name" : "kumar",
+      "mobile_No" : "9748636733",
+      "email_Id" : "testing@gmail.com",
+      "home_branch" : "01292",
+      "identityproof_type" : "Aadhar Card",
+      "identityproof_ID" : "007896234000",
+      "pan_status" : "Yes",
+      "pan_aadharlinkagestatus" : "Yes",
+      "customer_privilege" : "IDFC One",
+      "Customer_category" : "NORMAL"
+    } ],
+    "cardInformation" : [ {
+      "emboss_name" : "RUPAY",
+      "emboss_vendor" : "MCT"
+    } ],
+    "accountInformation" : [ {
+      "product_code" : "0004567",
+      "account_type" : "SAVING",
+      "account_status" : "Active"
+    } ],
+    "communicationInformation" : [ {
+      "residence_address_line1" : "Room no 213",
+      "residence_address_line2" : "Main Street",
+      "residence_address_line3" : "Near Anamala School",
+      "residence_country" : "India",
+      "residence_state" : "Tamil Nadu",
+      "residence_city_name" : "Chennai",
+      "residence_postal_code" : "600008",
+      "residence_contact_no1" : "9974678987",
+      "residence_contact_no2" : "9778468902"
+    } ]
+  }
+}

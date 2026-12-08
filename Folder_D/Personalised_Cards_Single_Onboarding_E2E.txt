@@ -1,0 +1,549 @@
+package com.fss.aut.sbi.test;
+
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.testng.annotations.AfterSuite;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Listeners;
+import org.testng.annotations.Test;
+
+import com.fss.aut.sbi.pages.SBI_SingleRequestPage;
+
+@Listeners({ aut.util.base.ExtentTestListener.class,aut.util.base.LiveDashboardListener.class })
+public class Personalised_Cards_Single_Onboarding_E2E extends SBI_SingleRequestPage {
+	List<String> embossfiles_raw_single = new ArrayList<>();
+		
+
+	public void setup() throws InterruptedException {
+		
+		init();
+		DCMS_Login login = new DCMS_Login();
+		try {
+			login.setup();
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		login.makerLoginSBI();
+		
+		//login.makerLogin();
+		
+		initbrowser();
+
+	}
+
+	public void enterBasicInformation() {
+		try {
+			clickCardIssuance()
+			.clickCustomerOnboarding()
+			.clickAddbtn()
+			.selectManualEntryType()
+			.clickContinuebtn()
+			.clickCBSCustomerid()
+			.inputCBSCustomerid()
+			.clickProgramDropdwon()
+			.clickSearchProgramfield()
+			.inputProgramName()	
+			.selectProgramNameFromlist()
+			.clickAccountNodropdown()
+			.selectNumberOfAccount()
+			.clickAccountNofield()
+			.inputAccountNo();
+			 clickContinueBasicdetailsbtn();
+			
+		}catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+}
+
+		public void provideCustomerDetails() {
+			try {
+			clickCustomerFirstName()
+			.enterCustomerFirstName()
+			.clickCustomerMiddleName()
+			.enterCustomerMiddleName()
+			.clickCustomerLastName()
+			.enterCustomerLastName()
+			.clickMobileNo()
+			.enterMobileNo()
+			.clickEmailid()
+			.enterEmailid()
+			.clickHomeBranchField()
+			.clicSearchHomeBranch()
+			.enterHomeBranch()
+			.selectHomeBranch()
+			.clickidentityProoftype()
+			.selectidentityProoftype()
+			.clickidentityProofid()
+			.enteridentityProofid()
+			.clickPanStatus()
+			.selectPanStatus()
+			.clickPanAadharLinkedStatus()
+			.selectPanAadharLinkedStatus()
+			.clickCustomerprivilege()
+			.clickSearchCustomerprivilege()
+			.enterCustomerprivilege()
+			.selectCustomerprivilege()
+			.clickCustomercategory()
+			.selectCustomercategory()
+			.clickContinuebtnCustomerdetails();
+			
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+		}
+
+		public void addcardInformation() {
+			try {
+	
+				clickEmbossName()
+				.enterEmbossName()
+				.clickEmbossVendorCode()
+				.selectEmbossVendorCode()
+				.clickContinueCardInfo();
+		
+			} catch (Exception e) {
+		logger.logError("", e.toString());
+			}
+		
+	
+
+		}
+		
+		
+
+
+public void addAccountInformation() {
+	try {
+	
+		clickEnterCode()
+		.enterProductCode()
+		.clickAccountTypeDropdown()
+		.enterAccountTypeSearch()
+		.selectAccountType()
+		.clickAccountStatusDropdown()
+		.enterAccountStatusSearch()
+		.selectAccountStatus()
+		.clickContinueAccountInfo();
+		
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+	
+
+
+	public void completeCardInformation() {
+		try {
+			
+			 clickResidenceAddressLine1()
+			.enterResidenceAddressLine1()
+			.clickResidenceAddressLine2()
+			.enterResidenceAddressLine2()
+			.clickResidenceAddressLine3()
+			.enterResidenceAddressLine3()
+			.selectResidenceCountry()
+			.selectResidenceState()
+			.clickResidenceCity()
+			.enterResidenceCity()
+			.clickResidencePostalCode()
+			.enterResidencePostalCode()
+			.clickResidenceContactNo1()
+			.enterResidenceContactNo1()
+			.clickResidenceContactNo2()
+			.enterResidenceContactNo2()
+			.clickSendForApproval()
+			.fetchReferenceid();
+			 
+			
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+		}
+
+	public void CheckerLoginandApprove() throws InterruptedException {
+		init();
+		DCMS_Login login = new DCMS_Login();
+		login.setup();
+		//login.checkerLogin();
+		login.checkerLogin_captcha();
+		initbrowser();
+
+	}
+	
+	
+
+
+
+public void SearchReferenceIdAndApprove() {
+	try {
+		clickCardIssuance()
+		.clickCustomerOnboarding()
+		.clickSearchbar()
+		.enterReferenceid()
+		.clickSearchbtn()
+		.clickreferenceid()
+		.Approve();
+
+		
+	}catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+	
+
+
+public void validateSingleCustomerOnboarding() {
+	try {
+		validate_SingleCustomer();
+
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+
+
+
+public void panAndEmbossGenerationSingleRequest() {
+	try {
+		DCMS_Login login = new DCMS_Login();
+		 login.setup();
+		login.initbrowserinstance();
+		//login.makerLogin();
+		login.makerLoginSBI();
+		initbrowser();
+		clickCardIssuance().clickpanandEmbossgenerationSingle().inputcustomerIdPanandEmbossGeneration();
+		login.initbrowserinstance();
+		login.logoutcms();
+
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+
+public void validatePanGeneration() {
+	try {
+		validate_PanGenerationSingle();
+
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+
+public void validateEmbossFileGeneration() {
+    try {
+        validate_SingleEmbossFileGeneration();
+    } catch (Exception e) {
+        logger.logError("", e.toString());
+    }
+}
+
+
+
+
+
+public void downloadEmbossFileSingle() {
+	try {
+		DCMS_Login login = new DCMS_Login();
+		login.setup();
+		login.initbrowserinstance();
+		//login.makerLogin();
+		login.makerLoginSBI();
+		initbrowser();
+		clickFilesSingle().clickTodaysDateSingle().setupDirectories_and_Download_ExtractEmbossFilesSingle();
+		login.initbrowserinstance();
+		login.logoutcms();
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+
+
+public void validate_Generated_EmbossFileSingle() {
+	try {
+		parse_validate_compare_Single_EmbossFile();
+
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+
+
+public void schedule_CAF_Generation_maker() {
+	try {
+		DCMS_Login login = new DCMS_Login();
+		login.setup();
+		login.initbrowserinstance();
+		//login.makerLogin();
+		login.makerLoginSBI();
+		initbrowser();
+		clickSchedulerMenu().clickJobSchedulerLink()
+		.clickSearchBox()
+        .enterSearchTerm()
+        .clickSearchButton()
+        .clickCAFAddition()
+        .clickEditButton()
+        .clickStartTime()
+        .fillStartTime()
+        .clickContinueButton()
+        .clickSendForApproval()
+        .verifySchedulerNameMessage()
+		;
+		login.initbrowserinstance();
+		login.logoutcms();
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+
+public void schedule_CAF_Generation_checker() {
+	try {
+		DCMS_Login login = new DCMS_Login();
+		//login.setup();
+		login.initbrowserinstance();
+		//login.checkerLogin();
+		login.checkerLoginSBI();
+		initbrowser();
+		clickSchedulerMenu().clickJobSchedulerLink()
+		.clickSearchBox()
+        .enterSearchTerm()
+        .clickSearchButton()
+        .clickCAFAddition()
+        .clickApproveButton()
+        .clickConfirmButton()
+        .verifyApprovalSuccessMessage();
+		;
+		login.initbrowserinstance();
+		login.logoutcms();
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+
+public void validate_CAF_Generation_ISO_Req_Res() {
+	try {
+		//sleep(240000);
+		DCMS_Login login = new DCMS_Login();
+		login.setup();
+		login.initbrowserinstance();
+		//login.makerLogin();
+		login.makerLoginSBI();
+		initbrowser();
+		validate_CAF_GenerationSingle();
+		
+		login.initbrowserinstance();
+		login.logoutcms();
+	} catch (Exception e) {
+		logger.logError("", e.toString());
+	}
+}
+
+
+@Test(enabled = true, priority = 1, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_EnterBasicInformation() throws InterruptedException {
+    setCardType("mastercard");
+    setup();
+    enterBasicInformation();
+}
+
+@Test(enabled = true, priority = 2, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ProvideCustomerDetails() throws InterruptedException {
+    provideCustomerDetails();
+}
+
+@Test(enabled = true, priority = 3, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_AddCardInformation() throws InterruptedException {
+    addcardInformation();
+}
+
+@Test(enabled = true, priority = 4, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_AddAccountInformation() throws InterruptedException {
+    addAccountInformation();
+}
+
+@Test(enabled = true, priority = 5, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_CompleteCardInformation() throws InterruptedException {
+    completeCardInformation();
+}
+
+@Test(enabled = true, priority = 6, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_CheckerLoginandApprove() throws InterruptedException {
+    CheckerLoginandApprove();
+}
+
+@Test(enabled = true, priority = 7, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_SearchReferenceIdAndApprove() throws InterruptedException {
+    SearchReferenceIdAndApprove();
+}
+
+@Test(enabled = true, priority = 8, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ValidateSingleCustomerOnboarding() throws InterruptedException {
+    validateSingleCustomerOnboarding();
+}
+
+@Test(enabled = true, priority = 9, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_PanAndEmbossGeneration() throws InterruptedException {
+    panAndEmbossGenerationSingleRequest();
+}
+
+@Test(enabled = true, priority = 10, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ValidatePanGeneration() throws InterruptedException {
+    validatePanGeneration();
+}
+
+@Test(enabled = true, priority = 11, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ValidateEmbossFileGeneration() throws InterruptedException {
+    validateEmbossFileGeneration();
+}
+
+@Test(enabled = true, priority = 12, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_DownloadEmbossFile() throws InterruptedException {
+    downloadEmbossFileSingle();
+}
+
+@Test(enabled = true, priority = 13, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ValidateGeneratedEmbossFile() throws InterruptedException {
+    validate_Generated_EmbossFileSingle();
+}
+
+@Test(enabled = true, priority = 14, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ScheduleCAFGenerationMaker() throws InterruptedException {
+    schedule_CAF_Generation_maker();
+}
+
+@Test(enabled = true, priority = 15, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ScheduleCAFGenerationChecker() throws InterruptedException {
+    schedule_CAF_Generation_checker();
+}
+
+@Test(enabled = true, priority = 16, groups = { "Smoke", "Sanity", "Regression" })
+public void MasterCard_ValidateCAFGeneration() throws InterruptedException {
+    validate_CAF_Generation_ISO_Req_Res();
+}
+
+@Test(enabled = true, priority = 17, groups = { "Smoke", "Sanity", "Regression" })
+public void VISA_CARD_SingleRequest() throws InterruptedException {
+    System.out.println("VISA_CARD_SingleRequest");
+}
+
+@Test(enabled = true, priority = 18, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_EnterBasicInformation() throws InterruptedException {
+    setCardType("visa");
+    setup();
+    enterBasicInformation();
+}
+
+@Test(enabled = true, priority = 19, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ProvideCustomerDetails() throws InterruptedException {
+    provideCustomerDetails();
+}
+
+@Test(enabled = true, priority = 20, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_AddCardInformation() throws InterruptedException {
+    addcardInformation();
+}
+
+@Test(enabled = true, priority = 21, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_AddAccountInformation() throws InterruptedException {
+    addAccountInformation();
+}
+
+@Test(enabled = true, priority = 22, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_CompleteCardInformation() throws InterruptedException {
+    completeCardInformation();
+}
+
+@Test(enabled = true, priority = 23, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_CheckerLoginandApprove() throws InterruptedException {
+    CheckerLoginandApprove();
+}
+
+@Test(enabled = true, priority = 24, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_SearchReferenceIdAndApprove() throws InterruptedException {
+    SearchReferenceIdAndApprove();
+}
+
+@Test(enabled = true, priority = 25, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ValidateSingleCustomerOnboarding() throws InterruptedException {
+    validateSingleCustomerOnboarding();
+}
+
+@Test(enabled = true, priority = 26, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_PanAndEmbossGeneration() throws InterruptedException {
+    panAndEmbossGenerationSingleRequest();
+}
+
+@Test(enabled = true, priority = 27, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ValidatePanGeneration() throws InterruptedException {
+    validatePanGeneration();
+}
+
+@Test(enabled = true, priority = 28, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ValidateEmbossFileGeneration() throws InterruptedException {
+    validateEmbossFileGeneration();
+}
+
+@Test(enabled = true, priority = 29, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_DownloadEmbossFile() throws InterruptedException {
+    downloadEmbossFileSingle();
+}
+
+@Test(enabled = true, priority = 30, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ValidateGeneratedEmbossFile() throws InterruptedException {
+    validate_Generated_EmbossFileSingle();
+}
+
+@Test(enabled = true, priority = 31, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ScheduleCAFGenerationMaker() throws InterruptedException {
+    schedule_CAF_Generation_maker();
+}
+
+@Test(enabled = true, priority = 32, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ScheduleCAFGenerationChecker() throws InterruptedException {
+    schedule_CAF_Generation_checker();
+}
+
+@Test(enabled = true, priority = 33, groups = { "Smoke", "Sanity", "Regression" })
+public void VISACard_ValidateCAFGeneration() throws InterruptedException {
+    validate_CAF_Generation_ISO_Req_Res();
+}
+
+
+
+//
+//@DataProvider(name = "cardTypes")
+//public Object[][] getCardTypes() {
+//    return new Object[][] {
+//        {"mastercard"},
+//        {"visa"}
+//    };
+//}
+
+
+@AfterSuite
+public void teardown() {
+	tearDown();
+
+}
+
+
+
+}

@@ -1,0 +1,3446 @@
+package com.fss.aut.ui.common.util;
+
+import com.microsoft.playwright.*;
+
+import java.util.concurrent.atomic.AtomicReference;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.microsoft.playwright.options.RequestOptions;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.aventstack.extentreports.MediaEntityBuilder;
+import com.aventstack.extentreports.Status;
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+import java.io.FileReader;
+import java.lang.reflect.Type;
+import java.util.Map;
+
+import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.BoundingBox;
+import com.microsoft.playwright.options.FormData;
+import com.microsoft.playwright.options.WaitForSelectorState;
+
+import java.awt.Robot;
+import java.awt.Toolkit;
+import java.awt.datatransfer.ClipboardOwner;
+import java.awt.datatransfer.StringSelection;
+import java.awt.event.KeyEvent;
+import java.nio.file.Paths;
+
+import com.fss.aut.loger.CommonLogger;
+import com.fss.aut.sbi.pages.SBI_BulkRequestPage;
+import com.fss.aut.sbi.pages.SBI_SingleRequestPage;
+import com.fss.aut.ui.common.util.ExtentManager;
+
+public class Play_Actions {
+	public CommonLogger logger = new CommonLogger();
+	public String BASE_SERVICE_URL = "http://127.0.0.1:5000";
+
+	public String selectDropdownByValue(String dropdownLoc, String optionLoc, String data, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			logger.logInfo("", "selectDropdownByValue invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+
+			Locator dropdown = page.locator(dropdownLoc);
+			Locator option = page.locator(optionLoc);
+			dropdown.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (dropdown.isEnabled()) {
+				dropdown.click();
+			} else {
+				logger.logError("",
+						"Element dropdown click failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click dropdown failed: " + "Element is visible but not enabled (not clickable)",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+
+			option.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (option.isEnabled()) {
+				option.click();
+			} else {
+				logger.logError("", "Element option click failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click option failed: " + "Element is visible but not enabled (not clickable)",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+			// option.click(new Locator.ClickOptions().setForce(true));
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " selected: " + data,
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "selectDropdownByValue Passed");
+		} catch (Exception e) {
+			logger.logInfo("", "selectDropdownByValue Failed");
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " selection failed: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+		}
+		return optionLoc;
+	}
+
+	public void selectDropdownByValue(Locator dropdown, Locator option, String data, String caption) {
+		try {
+			logger.logInfo("", "selectDropdownByValue invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			dropdown.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (dropdown.isEnabled()) {
+				dropdown.click();
+			} else {
+				logger.logError("",
+						"Element dropdown click failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click dropdown failed: " + "Element is visible but not enabled (not clickable)");
+			}
+
+			option.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (option.isEnabled()) {
+				option.click();
+			} else {
+				logger.logError("", "Element option click failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click option failed: " + "Element is visible but not enabled (not clickable)");
+			}
+			// option.click(new Locator.ClickOptions().setForce(true));
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " selected: " + data);
+			logger.logInfo("", "selectDropdownByValue Passed");
+		} catch (Exception e) {
+			logger.logInfo("", "selectDropdownByValue Failed");
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " selection failed: " + e.getMessage());
+		}
+	}
+
+	public String enterTextBase(String Loc, String data, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			Page page = WebDriverUtil.getPage();
+			// Thread.sleep(1000);
+			logger.logInfo("", "enterTextBase invoked " + caption);
+			Locator element = page.locator(Loc);
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (element.isEnabled()) {
+				element.click();
+			} else {
+				logger.logError("",
+						"Element click or enter text failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click or text entry failed: "
+								+ "Element is visible but not enabled (not clickable)",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+			// element.click(new Locator.ClickOptions().setForce(true));
+			element.fill("");
+			element.fill(data);
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " Entered: " + data,
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "enterTextBase passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " entry failed: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "enterTextBase failed");
+		}
+
+		return Loc;
+	}
+
+	public void enterTextBase(Locator element, String data, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+
+		try {
+			logger.logInfo("", "enterTextBase invoked " + caption);
+
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+
+			if (element.isEnabled()) {
+				element.fill("");
+				element.fill(data);
+
+				// Check if screenPath is valid before building MediaEntity
+				if (screenPath != null && !screenPath.isEmpty()) {
+					ExtentManager.getExtentTest().log(Status.PASS, caption + " Entered: " + data,
+							MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				} else {
+					ExtentManager.getExtentTest().log(Status.PASS,
+							caption + " Entered: " + data + " (Screenshot failed)");
+				}
+				logger.logInfo("", "enterTextBase passed");
+
+			} else {
+				String errorMsg = caption + " failed: Element visible but not enabled";
+				logger.logError("", errorMsg);
+
+				if (screenPath != null && !screenPath.isEmpty()) {
+					ExtentManager.getExtentTest().log(Status.FAIL, errorMsg,
+							MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				} else {
+					ExtentManager.getExtentTest().log(Status.FAIL, errorMsg);
+				}
+			}
+		} catch (Exception e) {
+			logger.logInfo("", "enterTextBase failed");
+			if (screenPath != null && !screenPath.isEmpty()) {
+				ExtentManager.getExtentTest().log(Status.FAIL, caption + " entry failed: " + e.getMessage(),
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL, caption + " entry failed: " + e.getMessage());
+			}
+			e.printStackTrace();
+		}
+	}
+
+	public void enterTextBaseHeal(Locator element, String data, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			Page page = WebDriverUtil.getPage();
+			// Thread.sleep(1000);
+			logger.logInfo("", "enterTextBase invoked " + caption);
+
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (element.isEnabled()) {
+				page.waitForCondition(() -> element.isEnabled(), new Page.WaitForConditionOptions().setTimeout(25000));
+				element.click();
+			} else {
+				logger.logError("",
+						"Element click or enter text failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click or text entry failed: "
+								+ "Element is visible but not enabled (not clickable)",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+			// element.click(new Locator.ClickOptions().setForce(true));
+			element.fill("");
+			element.fill(data);
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " Entered: " + data,
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "enterTextBase passed");
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.logInfo("", "enterTextBase failed. Attempting self-healing...");
+
+			try {
+				Page page = WebDriverUtil.getPage();
+				String dom = page.content();
+
+				Map<String, Object> healResponse = callSelfHealApi(Playwright.create(), dom, element.toString(),
+						e.getMessage(), caption);
+
+				boolean healed = Boolean.TRUE.equals(healResponse.get("healed"));
+
+				double confidence = ((Number) healResponse.get("confidence")).doubleValue();
+
+				if (healed && confidence >= 0.7) {
+
+					String newLocator = healResponse.get("recommended_locator").toString();
+
+					String locatorType = healResponse.get("locator_type").toString();
+
+					Locator healedLocator;
+
+					switch (locatorType) {
+					case "css":
+						healedLocator = page.locator("xpath=" + newLocator);
+						break;
+					case "xpath":
+						healedLocator = page.locator("xpath=" + newLocator);
+						break;
+					case "text":
+						healedLocator = page.getByText(newLocator);
+						break;
+					default:
+						throw new IllegalArgumentException("Unsupported locator type: " + locatorType);
+					}
+
+					healedLocator.waitFor(
+							new Locator.WaitForOptions().setTimeout(15000).setState(WaitForSelectorState.VISIBLE));
+
+					healedLocator.scrollIntoViewIfNeeded();
+					healedLocator.click();
+					healedLocator.fill("");
+					healedLocator.fill(data);
+
+					ExtentManager.getExtentTest().log(Status.PASS,
+							caption + " enterTextBase successfully after self-healing",
+							MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+
+					return; // ✅ Important: stop execution
+				}
+
+			} catch (Exception healEx) {
+				logger.logError("", "Self-healing failed", healEx);
+			}
+
+			// Final failure if healing did not work
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					caption + " enterTextBase failed even after self-healing: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+
+			// throw e;
+		}
+
+	}
+
+	public void enterTextBaseSequentially(Locator element, String data, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			Page page = WebDriverUtil.getPage();
+			// Thread.sleep(1000);
+			logger.logInfo("", "enterTextBase invoked " + caption);
+
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (element.isEnabled()) {
+				element.click();
+				// element.fill("");
+				element.pressSequentially(data);
+			} else {
+				logger.logError("",
+						"Element click or enter text failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click or text entry failed: "
+								+ "Element is visible but not enabled (not clickable)",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+			// element.click(new Locator.ClickOptions().setForce(true));
+
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " Entered: " + data,
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "enterTextBase passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " entry failed: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "enterTextBase failed");
+		}
+
+	}
+
+	public String openurl(String url, String caption) {
+		// Capture screenshot and handle potential null/empty return
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+
+		try {
+			logger.logInfo("", "openurl invoked " + caption);
+			WebDriverUtil.launchUrl(url);
+
+			// Log Success with screenshot check
+			if (screenPath != null && !screenPath.isEmpty()) {
+				ExtentManager.getExtentTest().log(Status.PASS, caption + " URL launched successfully.",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			} else {
+				ExtentManager.getExtentTest().log(Status.PASS,
+						caption + " URL launched successfully. (Screenshot failed)");
+			}
+
+			logger.logInfo("", "openurl Passed");
+		} catch (Exception e) {
+			logger.logInfo("", "openurl Failed: " + e.getMessage());
+			String failMsg = caption + " URL launch failed: " + e.getMessage();
+
+			// Log Failure with screenshot check
+			if (screenPath != null && !screenPath.isEmpty()) {
+				ExtentManager.getExtentTest().log(Status.FAIL, failMsg,
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL, failMsg);
+			}
+		}
+		return url;
+	}
+
+	public String clickBase(String Loc, String caption) {
+
+		try {
+			Page page = WebDriverUtil.getPage();
+			// Thread.sleep(1000);
+			logger.logInfo("", "clickBase invoked " + caption);
+			Locator element = page.locator(Loc);
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			element.scrollIntoViewIfNeeded();
+			if (element.isEnabled()) {
+				element.click();
+			} else {
+				logger.logError("", "Element click failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click failed: " + "Element is visible but not enabled (not clickable)");
+			}
+			// element.click(new Locator.ClickOptions().setForce(true));
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " clicked successfully.");
+			logger.logInfo("", "clickBase Passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " click failed: " + e.getMessage());
+			logger.logInfo("", "clickBase Failed");
+		}
+		return Loc;
+	}
+
+	public void clickBase(Locator element, String caption) {
+		// Capture screenshot and handle potential null/empty return
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+
+		try {
+			Page page = WebDriverUtil.getPage();
+			logger.logInfo("", "clickBase invoked " + caption);
+
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			element.scrollIntoViewIfNeeded();
+
+			if (element.isEnabled()) {
+				page.waitForCondition(() -> element.isEnabled(), new Page.WaitForConditionOptions().setTimeout(25000));
+				try {
+					element.click();
+				} catch (com.microsoft.playwright.TimeoutError e) {
+					element.click(new Locator.ClickOptions().setForce(true));
+					logger.logInfo("", caption + " clicked with force fallback");
+				}
+
+				// Log Success with screenshot check
+				if (screenPath != null && !screenPath.isEmpty()) {
+					ExtentManager.getExtentTest().log(Status.PASS, caption + " clicked successfully.",
+							MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				} else {
+					ExtentManager.getExtentTest().log(Status.PASS,
+							caption + " clicked successfully. (Screenshot failed)");
+				}
+				logger.logInfo("", "clickBase Passed");
+
+			} else {
+				String errorMsg = caption + " click failed: Element is visible but not enabled (not clickable)";
+				logger.logError("", errorMsg);
+
+				// Log Failure with screenshot check
+				if (screenPath != null && !screenPath.isEmpty()) {
+					ExtentManager.getExtentTest().log(Status.FAIL, errorMsg,
+							MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				} else {
+					ExtentManager.getExtentTest().log(Status.FAIL, errorMsg);
+				}
+			}
+		} catch (Exception e) {
+			logger.logInfo("", "clickBase Failed");
+			String failMsg = caption + " click failed: " + e.getMessage();
+
+			// Log Exception with screenshot check
+			if (screenPath != null && !screenPath.isEmpty()) {
+				ExtentManager.getExtentTest().log(Status.FAIL, failMsg,
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL, failMsg);
+			}
+			e.printStackTrace();
+		}
+	}
+
+	public void clickBaseHeal(Locator element, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			Page page = WebDriverUtil.getPage();
+			// Thread.sleep(1000);
+			logger.logInfo("", "clickBase invoked " + caption);
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			element.scrollIntoViewIfNeeded();
+			if (element.isEnabled()) {
+				page.waitForCondition(() -> element.isEnabled(), new Page.WaitForConditionOptions().setTimeout(25000));
+				element.click();
+			} else {
+				logger.logError("", "Element click failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click failed: " + "Element is visible but not enabled (not clickable)",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+			// element.click(new Locator.ClickOptions().setForce(true));
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " clicked successfully.",
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "clickBase Passed");
+		} catch (Exception e) {
+
+			logger.logInfo("", "Click failed. Attempting self-healing...");
+
+			try {
+				Page page = WebDriverUtil.getPage();
+				String dom = page.content();
+
+				Map<String, Object> healResponse = callSelfHealApi(Playwright.create(), dom, element.toString(),
+						e.getMessage(), caption);
+
+				boolean healed = Boolean.TRUE.equals(healResponse.get("healed"));
+
+				double confidence = ((Number) healResponse.get("confidence")).doubleValue();
+
+				if (healed && confidence >= 0.7) {
+
+					String newLocator = healResponse.get("recommended_locator").toString();
+
+					String locatorType = healResponse.get("locator_type").toString();
+
+					Locator healedLocator;
+
+					switch (locatorType) {
+					case "css":
+						healedLocator = page.locator(newLocator);
+						break;
+					case "xpath":
+						healedLocator = page.locator("xpath=" + newLocator);
+						break;
+					case "text":
+						healedLocator = page.getByText(newLocator);
+						break;
+					default:
+						throw new IllegalArgumentException("Unsupported locator type: " + locatorType);
+					}
+
+					healedLocator.waitFor(
+							new Locator.WaitForOptions().setTimeout(15000).setState(WaitForSelectorState.VISIBLE));
+
+					healedLocator.scrollIntoViewIfNeeded();
+					healedLocator.click();
+
+					ExtentManager.getExtentTest().log(Status.PASS, caption + " clicked successfully after self-healing",
+							MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+
+					return; // ✅ Important: stop execution
+				}
+
+			} catch (Exception healEx) {
+				logger.logError("", "Self-healing failed", healEx);
+			}
+
+			// Final failure if healing did not work
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					caption + " click failed even after self-healing: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+
+			throw e;
+		}
+
+	}
+
+	public void checkboxBase(Locator element, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			Page page = WebDriverUtil.getPage();
+			// Thread.sleep(1000);
+			logger.logInfo("", "checkboxBase invoked " + caption);
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			element.scrollIntoViewIfNeeded();
+			if (element.isEnabled()) {
+				page.waitForCondition(() -> element.isEnabled(), new Page.WaitForConditionOptions().setTimeout(25000));
+				element.check(new Locator.CheckOptions().setForce(true));
+			} else {
+				logger.logError("",
+						"checkboxBase click failed -checkboxBase is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " click failed: " + "checkboxBase is visible but not enabled (not clickable)",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+			// element.click(new Locator.ClickOptions().setForce(true));
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " checkbox clicked successfully.",
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "clickBase Passed");
+		} catch (Exception e) {
+
+			logger.logInfo("", "Click failed. Attempting self-healing...");
+
+			try {
+				Page page = WebDriverUtil.getPage();
+				String dom = page.content();
+
+				Map<String, Object> healResponse = callSelfHealApi(Playwright.create(), dom, element.toString(),
+						e.getMessage(), caption);
+
+				boolean healed = Boolean.TRUE.equals(healResponse.get("healed"));
+
+				double confidence = ((Number) healResponse.get("confidence")).doubleValue();
+
+				if (healed && confidence >= 0.7) {
+
+					String newLocator = healResponse.get("recommended_locator").toString();
+
+					String locatorType = healResponse.get("locator_type").toString();
+
+					Locator healedLocator;
+
+					switch (locatorType) {
+					case "css":
+						healedLocator = page.locator(newLocator);
+						break;
+					case "xpath":
+						healedLocator = page.locator("xpath=" + newLocator);
+						break;
+					case "text":
+						healedLocator = page.getByText(newLocator);
+						break;
+					default:
+						throw new IllegalArgumentException("Unsupported locator type: " + locatorType);
+					}
+
+					healedLocator.waitFor(
+							new Locator.WaitForOptions().setTimeout(15000).setState(WaitForSelectorState.VISIBLE));
+
+					healedLocator.scrollIntoViewIfNeeded();
+					healedLocator.click();
+
+					ExtentManager.getExtentTest().log(Status.PASS, caption + " clicked successfully after self-healing",
+							MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+
+					return; // ✅ Important: stop execution
+				}
+
+			} catch (Exception healEx) {
+				logger.logError("", "Self-healing failed", healEx);
+			}
+
+			// Final failure if healing did not work
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					caption + " click failed even after self-healing: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+
+			throw e;
+		}
+
+	}
+
+	public void dragAndDrop(String sourceLoc, String destLoc, String caption) {
+		try {
+			Thread.sleep(1000);
+			logger.logInfo("", "dragAndDrop invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			Locator source = page.locator(sourceLoc);
+			Locator destination = page.locator(destLoc);
+			source.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			destination.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			source.dragTo(destination);
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " Drag and Drop Successful.");
+			logger.logInfo("", "dragAndDrop Passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " Drag and Drop Failed: " + e.getMessage());
+			logger.logInfo("", "dragAndDrop Failed: " + e.getMessage());
+		}
+	}
+
+	public void dragAndDrop(Locator source, Locator destination, String caption) {
+		try {
+			Thread.sleep(1000);
+			logger.logInfo("", "dragAndDrop invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			source.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			destination.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			source.dragTo(destination);
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " Drag and Drop Successful.");
+			logger.logInfo("", "dragAndDrop Passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " Drag and Drop Failed: " + e.getMessage());
+			logger.logInfo("", "dragAndDrop Failed: " + e.getMessage());
+		}
+	}
+
+	public void dragAndDropDDDLocOffset(String sourceLoc, String destLoc, String caption) {
+		try {
+			Thread.sleep(2000);
+			logger.logInfo("", "dragAndDropDDDLocOffset invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			Locator source = page.locator(sourceLoc);
+			Locator destination = page.locator(destLoc);
+			source.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			destination.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			BoundingBox box = destination.boundingBox();
+			if (box == null) {
+				throw new RuntimeException("Unable to get destination bounding box.");
+			}
+			source.hover();
+			page.mouse().down();
+			page.mouse().move(box.x + box.width / 2, box.y + box.height / 2 + 50);
+			page.mouse().up();
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " Drag and Drop with Offset Successful.");
+			logger.logInfo("", "dragAndDropDDDLocOffset Passed");
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					caption + " Drag and Drop with Offset Failed: " + e.getMessage());
+			logger.logInfo("", "dragAndDropDDDLocOffset Failed: " + e.getMessage());
+		}
+	}
+
+	public void dragAndDropDDDLocOffset(Locator source, Locator destination, String caption) {
+		try {
+			Thread.sleep(2000);
+			logger.logInfo("", "dragAndDropDDDLocOffset invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			source.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			destination.waitFor(new Locator.WaitForOptions().setTimeout(25000));
+			BoundingBox box = destination.boundingBox();
+			if (box == null) {
+				throw new RuntimeException("Unable to get destination bounding box.");
+			}
+			source.hover();
+			page.mouse().down();
+			page.mouse().move(box.x + box.width / 2, box.y + box.height / 2 + 50);
+			page.mouse().up();
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " Drag and Drop with Offset Successful.");
+			logger.logInfo("", "dragAndDropDDDLocOffset Passed");
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					caption + " Drag and Drop with Offset Failed: " + e.getMessage());
+			logger.logInfo("", "dragAndDropDDDLocOffset Failed: " + e.getMessage());
+		}
+	}
+
+	public String verifySuccess(String Loc, String message, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			// Thread.sleep(1000); // Optional
+			logger.logInfo("", "verifySuccess invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			Locator element = page.locator(Loc);
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			String actualText = element.textContent().trim();
+			if (actualText.contains(message)) {
+				ExtentManager.getExtentTest().log(Status.PASS, caption + " Success message matched.",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				logger.logInfo("", "verifySuccess Passed");
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " Success message did not match. Expected: " + message + " | Found: " + actualText,
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				logger.logInfo("", "verifySuccess Failed");
+			}
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " Verification failed: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "verifySuccess Failed " + e.getMessage());
+		}
+		return message;
+	}
+
+	public void verifySuccess(Locator element, String message, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			// Thread.sleep(1000); // Optional
+			logger.logInfo("", "verifySuccess invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			String actualText = element.textContent().trim();
+			if (actualText.contains(message)) {
+				ExtentManager.getExtentTest().log(Status.PASS, caption + " Success message matched.",
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				logger.logInfo("", "verifySuccess Passed");
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " Success message did not match. Expected: " + message + " | Found: " + actualText,
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+				logger.logInfo("", "verifySuccess Failed");
+			}
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " Verification failed: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "verifySuccess Failed " + e.getMessage());
+		}
+	}
+
+	public String verifyRecordCount(Locator element, String message, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			// Thread.sleep(1000); // Optional
+			logger.logInfo("", "verifyRecordCount invoked " + caption);
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			String actualText = element.textContent().trim();
+
+			ExtentManager.getExtentTest().log(Status.PASS,
+					caption + " Success message matched and count = " + actualText,
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "verifySuccess Passed");
+
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " Verification failed: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logInfo("", "verifySuccess Failed " + e.getMessage());
+		}
+		return message;
+	}
+
+	public String uploadFile(String Loc, String filePath, String caption) {
+		try {
+			logger.logInfo("", "uploadFile invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			Locator uploadElement = page.locator(Loc);
+			uploadElement
+					.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			uploadElement.setInputFiles(Paths.get(filePath));
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " File uploaded successfully: " + filePath);
+			logger.logInfo("", "uploadFile Passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " File upload failed: " + e.getMessage());
+			logger.logInfo("", "uploadFile Failed " + e.getMessage());
+		}
+		return caption;
+	}
+
+	public void uploadFile(Locator uploadElement, String filePath, String caption) {
+		try {
+			logger.logInfo("", "uploadFile invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			uploadElement
+					.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			uploadElement.setInputFiles(Paths.get(filePath));
+			ExtentManager.getExtentTest().log(Status.PASS, caption + " File uploaded successfully: " + filePath);
+			logger.logInfo("", "uploadFile Passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " File upload failed: " + e.getMessage());
+			logger.logInfo("", "uploadFile Failed " + e.getMessage());
+		}
+	}
+
+	public String verifyTitle(String expectedTitle, String caption) {
+		String screenPath = WebDriverUtil.captureStepScreenshot(caption.replace(" ", "_"));
+		try {
+			logger.logInfo("", "verifyTitle invoked " + caption);
+			Page page = WebDriverUtil.getPage();
+			String actualTitle = page.title();
+			boolean result = actualTitle.contains(expectedTitle);
+			if (result) {
+				ExtentManager.getExtentTest().log(Status.PASS, caption + " Title matched: " + expectedTitle,
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						caption + " Title did not match. Expected: " + expectedTitle + " | Actual: " + actualTitle,
+						MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			}
+			// Assert.assertTrue(result, "Title does not match");
+			logger.logInfo("", "verifyTitle - Text Matched");
+		} catch (Exception e) {
+			logger.logInfo("", "verifyTitle - Text Match Failed in Exception Block");
+			ExtentManager.getExtentTest().log(Status.FAIL, caption + " Title verification failed: " + e.getMessage(),
+					MediaEntityBuilder.createScreenCaptureFromPath(screenPath).build());
+			logger.logError("", e.toString());
+		}
+		return expectedTitle;
+	}
+
+	public boolean sleep(long string) {
+		try {
+			Thread.sleep(string);
+		} catch (InterruptedException var3) {
+			var3.printStackTrace();
+		}
+
+		return true;
+	}
+
+	public String selectUploadFileBase(String data, String Caption) {
+		try {
+			sleep(1000);
+			logger.logInfo("", "UploadFile invoked path==" + data);
+			sleep(1000);
+			uploadFile(data);
+			ExtentManager.getExtentTest().log(Status.PASS, Caption + "  File Uploaded successfully");
+			logger.logInfo("", "UploadFile - File Uploaded successfully");
+			sleep(3000);
+		} catch (Exception e) {
+			logger.logInfo("", "UploadFile - File Upload Failed in Exception Block");
+			ExtentManager.getExtentTest().log(Status.FAIL, Caption + " Error in File Uploaded" + e.getMessage());
+			logger.logError("", e.toString());
+		}
+
+		return Caption;
+	}
+
+	public String checkRepoCreationStatus(String repo, String Caption) {
+		try {
+			logger.logInfo("", "checkRepoCreationStatus invocked");
+			Boolean res = Repo_Util.checkBitBucketRepoGenration(repo);
+			if (res) {
+				ExtentManager.getExtentTest().log(Status.PASS, Caption + ":" + repo + "  created successfully");
+				logger.logInfo("", repo + "  repo genrated successfully");
+			} else {
+				logger.logInfo("", repo + "  repo genration Failed");
+				ExtentManager.getExtentTest().log(Status.FAIL, Caption + ":" + repo + " genration Failed");
+			}
+		} catch (Exception e) {
+			logger.logInfo("", repo + "  repo genration Failed in Exception Block");
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					Caption + ":" + repo + " genration Failed in Exception Block" + e.getMessage());
+			logger.logError("", e.toString());
+		}
+
+		return Caption;
+	}
+
+	public Boolean checkIfElementIsDisplayed(String Loc, String caption) {
+		try {
+			Page page = WebDriverUtil.getPage();
+			// Thread.sleep(1000);
+			logger.logInfo("", "checkIfElementIsDisplayed invoked " + caption);
+			Locator element = page.locator(Loc);
+			element.waitFor(new Locator.WaitForOptions().setTimeout(25000).setState(WaitForSelectorState.VISIBLE));
+			if (element.isEnabled()) {
+				logger.logInfo("", "checkIfElementIsDisplayed passed");
+				ExtentManager.getExtentTest().log(Status.PASS, caption + " element presenet in the screen");
+				return true;
+			} else {
+
+				logger.logError("",
+						"Element click or enter text failed -Element is visible but not enabled (not clickable)");
+				ExtentManager.getExtentTest().log(Status.FAIL, caption + " element not presenet in the screen");
+				return false;
+			}
+
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					caption + " element not presenet in the screen Failed with exception " + e.getMessage());
+			logger.logInfo("", "checkIfElementIsDisplayed failed");
+		}
+
+		return true;
+	}
+
+	public void uploadFile(String fileLocation) {
+		try {
+			logger.logInfo("", "Upload paste function invoked " + fileLocation);
+			StringSelection stringSelection = new StringSelection(fileLocation);
+			Toolkit.getDefaultToolkit().getSystemClipboard().setContents(stringSelection, (ClipboardOwner) null);
+			sleep(1000L);
+			Robot robot = new Robot();
+			robot.keyPress(17);
+			robot.keyPress(86);
+			robot.keyRelease(86);
+			robot.keyRelease(17);
+			robot.keyPress(10);
+			robot.keyRelease(10);
+			logger.logInfo("", "Upload paste function successful");
+		} catch (Exception e) {
+			logger.logInfo("", "Error in upload");
+			logger.logError("", e.toString());
+			e.printStackTrace();
+		}
+
+	}
+
+	public void flushReports() {
+		ExtentManager.getExtent().flush();
+	}
+
+	public void performLogin(String username, String password) {
+		try {
+			logger.logInfo("", "performLogin invoked");
+			Robot robot = new Robot();
+
+			// Press Tab to focus on the username field
+			robot.keyPress(KeyEvent.VK_TAB);
+			robot.keyRelease(KeyEvent.VK_TAB);
+			Thread.sleep(200);
+
+			// Enter Username
+			typeString(robot, username);
+
+			// Press Tab to move to the password field
+			robot.keyPress(KeyEvent.VK_TAB);
+			robot.keyRelease(KeyEvent.VK_TAB);
+			Thread.sleep(200);
+
+			// Enter Password
+			typeString(robot, password);
+
+			// Press Tab twice to navigate further
+			robot.keyPress(KeyEvent.VK_TAB);
+			robot.keyRelease(KeyEvent.VK_TAB);
+			Thread.sleep(200);
+
+			robot.keyPress(KeyEvent.VK_TAB);
+			robot.keyRelease(KeyEvent.VK_TAB);
+			Thread.sleep(200);
+
+			// Press Enter to submit
+			robot.keyPress(KeyEvent.VK_ENTER);
+			robot.keyRelease(KeyEvent.VK_ENTER);
+			ExtentManager.getExtentTest().log(Status.PASS, "Login successful for user " + username);
+			logger.logInfo("", "performLogin passed");
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, "Login Failed for user " + username + "\n" + e);
+			logger.logInfo("", "performLogin failed" + e.getMessage());
+			e.printStackTrace();
+		}
+	}
+
+	public void typeString(Robot robot, String text) {
+		try {
+			logger.logInfo("", "typeString invoked " + text);
+			for (char c : text.toCharArray()) {
+				if (c == '_') {
+					robot.keyPress(KeyEvent.VK_SHIFT);
+					robot.keyPress(KeyEvent.VK_MINUS);
+					robot.keyRelease(KeyEvent.VK_MINUS);
+					robot.keyRelease(KeyEvent.VK_SHIFT);
+				} else if (c == '@') {
+					robot.keyPress(KeyEvent.VK_SHIFT);
+					robot.keyPress(KeyEvent.VK_2);
+					robot.keyRelease(KeyEvent.VK_2);
+					robot.keyRelease(KeyEvent.VK_SHIFT);
+				} else {
+					typeCharacter(robot, c);
+				}
+			}
+			logger.logInfo("", "typeString completed");
+		} catch (Exception e) {
+			logger.logInfo("", "typeString Failed" + e.getMessage());
+			e.printStackTrace();
+		}
+	}
+
+	private void typeCharacter(Robot robot, char c) {
+		try {
+			boolean upperCase = Character.isUpperCase(c);
+			int keyCode = KeyEvent.getExtendedKeyCodeForChar(c);
+
+			if (keyCode == KeyEvent.VK_UNDEFINED) {
+				logger.logError("", "Cannot type character: Invalid key code character not supported");
+			}
+
+			if (upperCase) {
+				robot.keyPress(KeyEvent.VK_SHIFT);
+			}
+
+			robot.keyPress(keyCode);
+			robot.keyRelease(keyCode);
+
+			if (upperCase) {
+				robot.keyRelease(KeyEvent.VK_SHIFT);
+			}
+
+		} catch (Exception e) {
+			logger.logInfo("", "Cannot type character: " + e.getMessage());
+			e.printStackTrace();
+		}
+	}
+
+	// @AfterSuite()
+	public void tearDown() {
+		WebDriverUtil.closeDriver();
+	}
+
+	public static Map<String, Object> readJson(String filePath) {
+		try {
+			Gson gson = new Gson();
+			Type type = new TypeToken<Map<String, Object>>() {
+			}.getType();
+			return gson.fromJson(new FileReader(filePath), type);
+		} catch (Exception e) {
+			throw new RuntimeException("Failed to read JSON file: " + filePath, e);
+		}
+	}
+
+	public void callSBICardGeneratorAPI(String card_type, int count) {
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// ✅ Create API request context directly (no browser needed)
+			APIRequestContext request = playwright.request().newContext();
+
+			// API URL
+			String url = BASE_SERVICE_URL + "/sbicardgenerator";
+
+			// Request payload
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("car_type", card_type); 
+			payload.put("count", count); 
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			// Response details
+			logger.logInfo("", "Status Code : " + response.status());
+			logger.logInfo("", "Status Text : " + response.statusText());
+			logger.logInfo("", "Response Body:");
+			logger.logInfo("", response.text());
+
+			// Close API context
+
+			logger.logInfo("", "callSBICardGeneratorAPI passed");
+			ExtentManager.getExtentTest().log(Status.PASS, "Card successfullt generated in: " + response.text()
+					+ "with card type:" + card_type + "count:" + count);
+			request.dispose();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.logError("", "callSBICardValidatorAPI failed : " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBICard generation failed for : " + card_type + "=" + count + "<br/>Error: " + e.getMessage());
+		}
+
+	}
+
+	public void callSBICardGeneratorvalidationAPI(String card_type) {
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// ✅ Create API request context directly (no browser needed)
+			APIRequestContext request = playwright.request().newContext();
+
+			// API URL
+			String url = BASE_SERVICE_URL + "/sbinegativecardgenerator";
+
+			// Request payload
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("car_type", card_type);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			// Response details
+			logger.logInfo("", "Status Code : " + response.status());
+			logger.logInfo("", "Status Text : " + response.statusText());
+			logger.logInfo("", "Response Body:");
+			logger.logInfo("", response.text());
+
+			// Close API context
+
+			logger.logInfo("", "callSBICardGeneratorAPI passed");
+			ExtentManager.getExtentTest().log(Status.PASS,
+					"Card successfullt generated in: " + response.text() + "with card type:" + card_type);
+			request.dispose();
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.logError("", "callSBICardValidatorAPI failed : " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBICard generation failed for : " + card_type + "<br/>Error: " + e.getMessage());
+		}
+
+	}
+
+	public void callSBICardValidator_np_cards(String onboardedFile) {
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context (no browser)
+			APIRequestContext request = playwright.request().newContext();
+
+			// API URL
+			String url = BASE_SERVICE_URL + "/sbicardvalidator/npcards";
+
+			// Request payload
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("onboarded_file", onboardedFile);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			// Response details
+			logger.logInfo("", "Status Code : " + response.status());
+			logger.logInfo("", "Status Text : " + response.statusText());
+			logger.logInfo("", "Response Body : ");
+			logger.logInfo("", response.text());
+			String responseText = response.text();
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			int invalidCount = rootNode.get("invalid_count").asInt();
+			int validCount = rootNode.get("valid_count").asInt();
+			int customerCount = rootNode.get("customer_count").asInt();
+
+			// Logging counts
+			logger.logInfo("", "Cards Count : " + customerCount);
+			logger.logInfo("", "Cards Onboarded Count    : " + validCount);
+			logger.logInfo("", "Cards Not Onboarded Count  : " + invalidCount);
+
+			// Pass / Fail Logic
+			if (invalidCount > 0) {
+				logger.logError("", "SBICard validation FAILED. Invalid records found.");
+
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Card validation failed inside CMS_CARD.CUSTOMER_ENROLLMENT table for file: <b>"
+								+ onboardedFile + "</b>" + "<br/>Cards Not Onboarded Count : " + invalidCount
+								+ "<br/>Cards Onboarded Count : " + validCount + "<br/>Response:<br/><pre>"
+								+ responseText + "</pre>");
+
+				// Assert.fail("Invalid records found: " + invalidCount);
+			} else {
+				logger.logInfo("", "SBICard validation PASSED. No invalid records.");
+
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"SBICard validation successful inside CMS_CARD.CUSTOMER_ENROLLMENT table for file: <b>"
+								+ onboardedFile + "</b>" + "<br/>Cards Onboarded Count : " + validCount
+								+ "<br/>Cards Not Onboarded Count  : " + invalidCount + "<br/>Response:<br/><pre>"
+								+ responseText + "</pre>");
+
+				// Cleanup
+				request.dispose();
+
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.logError("", "callSBICardValidatorAPI failed : " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBICard validation failed for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		}
+	}
+
+	public void callSBICardValidatorAPI(String onboardedFile) {
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context (no browser)
+			APIRequestContext request = playwright.request().newContext();
+
+			// API URL
+			String url = BASE_SERVICE_URL + "/sbicardvalidator";
+
+			// Request payload
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("onboarded_file", onboardedFile);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			// Response details
+			logger.logInfo("", "Status Code : " + response.status());
+			logger.logInfo("", "Status Text : " + response.statusText());
+			logger.logInfo("", "Response Body : ");
+			logger.logInfo("", response.text());
+			String responseText = response.text();
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			int invalidCount = rootNode.get("invalid_count").asInt();
+			int validCount = rootNode.get("valid_count").asInt();
+			int customerCount = rootNode.get("customer_count").asInt();
+
+			// Logging counts
+			logger.logInfo("", "Cards Count : " + customerCount);
+			logger.logInfo("", "Cards Onboarded Count    : " + validCount);
+			logger.logInfo("", "Cards Not Onboarded Count  : " + invalidCount);
+
+			// Pass / Fail Logic
+			if (invalidCount > 0) {
+				logger.logError("", "SBICard validation FAILED. Invalid records found.");
+
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Card validation failed inside CMS_CARD.CUSTOMER_ENROLLMENT table for file: <b>"
+								+ onboardedFile + "</b>" + "<br/>Cards Not Onboarded Count : " + invalidCount
+								+ "<br/>Cards Onboarded Count : " + validCount + "<br/>Response:<br/><pre>"
+								+ responseText + "</pre>");
+
+				// Assert.fail("Invalid records found: " + invalidCount);
+			} else {
+				logger.logInfo("", "SBICard validation PASSED. No invalid records.");
+
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"SBICard validation successful inside CMS_CARD.CUSTOMER_ENROLLMENT table for file: <b>"
+								+ onboardedFile + "</b>" + "<br/>Cards Onboarded Count : " + validCount
+								+ "<br/>Cards Not Onboarded Count  : " + invalidCount + "<br/>Response:<br/><pre>"
+								+ responseText + "</pre>");
+
+				// Cleanup
+				request.dispose();
+
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.logError("", "callSBICardValidatorAPI failed : " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBICard validation failed for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		}
+	}
+
+	public static String buildPanValidationHtmlTable(String apiResponse) {
+		StringBuilder html = new StringBuilder();
+		JSONObject responseJson;
+		JSONArray cardDetails;
+		try {
+			responseJson = new JSONObject(apiResponse);
+			cardDetails = responseJson.getJSONArray("card_details");
+
+			html.append("<table border='1' cellspacing='0' cellpadding='6' ")
+					.append("style='border-collapse:collapse;width:100%;font-size:12px;'>");
+
+			// Table Header
+			html.append("<tr style='background-color:#f2f2f2;font-weight:bold;'>").append("<th>Application Ref No</th>")
+					.append("<th>Card Status</th>").append("<th>Card Issuance Date</th>")
+					.append("<th>Emboss File Name</th>").append("<th>Emboss File Generation Date</th>")
+					.append("<th>PAN Encrypt</th>").append("<th>PAN Hash</th>").append("<th>Proxy Number</th>")
+					.append("<th>Valid From Date</th>").append("<th>Status</th>").append("</tr>");
+
+			for (int i = 0; i < cardDetails.length(); i++) {
+				JSONObject card = cardDetails.getJSONObject(i);
+
+				String status = card.optString("status");
+				String rowColor = "present".equalsIgnoreCase(status) ? "#e8f5e9" // green
+						: "#ffebee"; // red
+
+				html.append("<tr style='background-color:").append(rowColor).append(";'>");
+
+				html.append("<td>").append(card.optString("APPLICATION_REFERENCE_NUMBER")).append("</td>");
+				html.append("<td>").append(card.optString("CARD_STATUS")).append("</td>");
+				html.append("<td>").append(card.optString("CARD_ISSUANCE_DATE")).append("</td>");
+				html.append("<td>").append(card.optString("EMBOSS_FILE_NAME", "NA")).append("</td>");
+				html.append("<td>").append(card.optString("EMBOSSFILE_GENERATION_DATE", "NA")).append("</td>");
+
+				// Mask PAN data
+				html.append("<td>").append(maskPan(card.optString("PAN_ENCRYPT"))).append("</td>");
+				html.append("<td>").append(maskPan(card.optString("PAN_HASH"))).append("</td>");
+
+				html.append("<td>").append(card.optString("PROXY_NUMBER")).append("</td>");
+				html.append("<td>").append(card.optString("VALID_FROM_DATE")).append("</td>");
+				html.append("<td><b>").append(status.toUpperCase()).append("</b></td>");
+
+				html.append("</tr>");
+			}
+		} catch (JSONException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		html.append("</table>");
+		return html.toString();
+	}
+
+	public static String buildQcComparisonHtmlTable(String apiResponse) {
+
+		StringBuilder html = new StringBuilder();
+
+		try {
+			JSONObject responseJson = new JSONObject(apiResponse);
+
+			JSONArray matchedMsgs = responseJson.optJSONArray("matched_qc_messages");
+			JSONArray notMatchedMsgs = responseJson.optJSONArray("notmatched_qc_messages");
+
+			int totalChecks = responseJson.optInt("total_qc_checks");
+			int matchedCount = responseJson.optInt("total_qc_checks_matched");
+			int notMatchedCount = responseJson.optInt("total_qc_checks_notmatched");
+
+			// Summary Section
+			html.append("<h4>QC Validation Summary</h4>").append("<table border='1' cellspacing='0' cellpadding='6' ")
+					.append("style='border-collapse:collapse;width:50%;font-size:12px;'>")
+
+					.append("<tr><td><b>Total QC Checks</b></td><td>").append(totalChecks).append("</td></tr>")
+					.append("<tr style='background-color:#e8f5e9;'><td><b>Matched</b></td><td>").append(matchedCount)
+					.append("</td></tr>")
+					.append("<tr style='background-color:#ffebee;'><td><b>Not Matched</b></td><td>")
+					.append(notMatchedCount).append("</td></tr>")
+
+					.append("</table><br/>");
+
+			// Detailed Table
+			html.append("<table border='1' cellspacing='0' cellpadding='6' ")
+					.append("style='border-collapse:collapse;width:100%;font-size:12px;'>");
+
+			// Table header
+			html.append("<tr style='background-color:#f2f2f2;font-weight:bold;'>").append("<th>S.No</th>")
+					.append("<th>QC Message</th>").append("<th>Status</th>").append("</tr>");
+
+			int serialNo = 1;
+
+			// ✅ Matched QC Messages
+			if (matchedMsgs != null) {
+				for (int i = 0; i < matchedMsgs.length(); i++) {
+					html.append("<tr style='background-color:#e8f5e9;'>").append("<td>").append(serialNo++)
+							.append("</td>").append("<td>").append(matchedMsgs.getString(i)).append("</td>")
+							.append("<td><b>MATCHED</b></td>").append("</tr>");
+				}
+			}
+
+			//  
+			if (notMatchedMsgs != null) {
+				for (int i = 0; i < notMatchedMsgs.length(); i++) {
+					html.append("<tr style='background-color:#ffebee;'>").append("<td>").append(serialNo++)
+							.append("</td>").append("<td>").append(notMatchedMsgs.getString(i)).append("</td>")
+							.append("<td><b>NOT MATCHED</b></td>").append("</tr>");
+				}
+			}
+
+			html.append("</table>");
+
+		} catch (JSONException e) {
+			e.printStackTrace();
+		}
+
+		return html.toString();
+	}
+
+	private static String maskPan(String value) {
+		if (value == null || value.isEmpty()) {
+			return "NA";
+		}
+		if (value.length() <= 8) {
+			return "********";
+		}
+		return value.substring(0, 4) + "********" + value.substring(value.length() - 4);
+	}
+
+	public static Map<String, String> getAppRefToEmbossFileMap(String apiResponse) {
+		Map<String, String> appRefEmbossMap = new HashMap<>();
+
+		try {
+			JSONObject responseJson = new JSONObject(apiResponse);
+			JSONArray cardDetails = responseJson.getJSONArray("card_details");
+
+			for (int i = 0; i < cardDetails.length(); i++) {
+				JSONObject card = cardDetails.getJSONObject(i);
+
+				String appRefNo = card.optString("APPLICATION_REFERENCE_NUMBER");
+				String embossFileName = card.optString("EMBOSS_FILE_NAME", "NA");
+
+				if (!appRefNo.isEmpty()) {
+					appRefEmbossMap.put(appRefNo, embossFileName);
+				}
+			}
+		} catch (JSONException e) {
+			e.printStackTrace();
+		}
+
+		return appRefEmbossMap;
+	}
+
+	public static Map<String, String> getAppRefToPanMap(String apiResponse) {
+		Map<String, String> appRefPanMap = new HashMap<>();
+
+		try {
+			JSONObject responseJson = new JSONObject(apiResponse);
+			JSONArray cardDetails = responseJson.getJSONArray("card_details");
+
+			for (int i = 0; i < cardDetails.length(); i++) {
+				JSONObject card = cardDetails.getJSONObject(i);
+
+				String appRefNo = card.optString("APPLICATION_REFERENCE_NUMBER");
+				String pan_enc = card.optString("PAN_ENCRYPT", "NA");
+
+				if (!appRefNo.isEmpty()) {
+					appRefPanMap.put(appRefNo, pan_enc);
+				}
+			}
+		} catch (JSONException e) {
+			e.printStackTrace();
+		}
+
+		return appRefPanMap;
+	}
+
+	public void callSBIPanValidator_np_cards(String onboardedFile) {
+
+		APIRequestContext request = null;
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context with increased timeout
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																											// seconds
+			);
+
+			String url = BASE_SERVICE_URL + "/sbicardpanvalidator/npcards";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("file_path", onboardedFile);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code : " + status);
+			logger.logInfo("", "Response Body: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+			JsonNode summaryNode = rootNode.path("summary");
+
+			int notPresent = summaryNode.path("not_present_in_db").asInt(0);
+			int present = summaryNode.path("present_in_db").asInt(0);
+			int total = summaryNode.path("total_reference_numbers").asInt(0);
+
+			logger.logInfo("", "Total Cards Count : " + total);
+			logger.logInfo("", "PAN Generated Cards Count : " + present);
+			logger.logInfo("", "PAN Not Generated Cards Count : " + notPresent);
+
+			if (notPresent > 0) {
+				logger.logError("", "SBI Card PAN validation FAILED.");
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				logger.logInfo("", panHtmlTable);
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Card PAN validation FAILED for file: <b>" + onboardedFile + "</b>"
+								+ "<br/>PAN Not Generated Cards Count : " + notPresent
+								+ "<br/>PAN Generated Cards Count : " + present + "<br/>Response:<br/><pre>"
+								+ "<b>Card PAN Validation Details</b><br/>" + panHtmlTable + responseText + "</pre>");
+			} else {
+				logger.logInfo("", "SBI Card PAN validation PASSED. No invalid records.");
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				logger.logInfo("", panHtmlTable);
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"SBI Card PAN validation successful inside CMS_CARD.CARDS table for file: <b>" + onboardedFile
+								+ "</b>" + "<br/>PAN Not Generated Cards Count : " + notPresent
+								+ "<br/>PAN Generated Cards Count : " + present + "<br/><br/>"
+								+ "<b>Card PAN Validation Details</b><br/>" + panHtmlTable);
+			}
+
+		} catch (PlaywrightException e) {
+
+			// Specific handling for timeout
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "PAN Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"PAN Validation API timed out after waiting for response.<br/>" + "File: <b>" + onboardedFile
+								+ "</b>");
+			} else {
+				throw e;
+			}
+
+		} catch (Exception e) {
+			logger.logError("", "SBI Card PAN validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBI Card PAN validation FAILED for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	public void callSBIPanValidatorAPI(String onboardedFile) {
+
+		APIRequestContext request = null;
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context with increased timeout
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																											// seconds
+			);
+
+			String url = BASE_SERVICE_URL + "/sbicardpanvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("file_path", onboardedFile);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code : " + status);
+			logger.logInfo("", "Response Body: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+			JsonNode summaryNode = rootNode.path("summary");
+
+			int notPresent = summaryNode.path("not_present_in_db").asInt(0);
+			int present = summaryNode.path("present_in_db").asInt(0);
+			int total = summaryNode.path("total_reference_numbers").asInt(0);
+
+			logger.logInfo("", "Total Cards Count : " + total);
+			logger.logInfo("", "PAN Generated Cards Count : " + present);
+			logger.logInfo("", "PAN Not Generated Cards Count : " + notPresent);
+
+			if (notPresent > 0) {
+				logger.logError("", "SBI Card PAN validation FAILED.");
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				logger.logInfo("", panHtmlTable);
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Card PAN validation FAILED for file: <b>" + onboardedFile + "</b>"
+								+ "<br/>PAN Not Generated Cards Count : " + notPresent
+								+ "<br/>PAN Generated Cards Count : " + present + "<br/>Response:<br/><pre>"
+								+ "<b>Card PAN Validation Details</b><br/>" + panHtmlTable + responseText + "</pre>");
+			} else {
+				logger.logInfo("", "SBI Card PAN validation PASSED. No invalid records.");
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				logger.logInfo("", panHtmlTable);
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"SBI Card PAN validation successful inside CMS_CARD.CARDS table for file: <b>" + onboardedFile
+								+ "</b>" + "<br/>PAN Not Generated Cards Count : " + notPresent
+								+ "<br/>PAN Generated Cards Count : " + present + "<br/><br/>"
+								+ "<b>Card PAN Validation Details</b><br/>" + panHtmlTable);
+			}
+
+		} catch (PlaywrightException e) {
+
+			// Specific handling for timeout
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "PAN Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"PAN Validation API timed out after waiting for response.<br/>" + "File: <b>" + onboardedFile
+								+ "</b>");
+			} else {
+				throw e;
+			}
+
+		} catch (Exception e) {
+			logger.logError("", "SBI Card PAN validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBI Card PAN validation FAILED for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	public void callSBIQCCheckValidatorAPI(String onboardedFile) {
+
+		APIRequestContext request = null;
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context with increased timeout
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																											// seconds
+			);
+
+			String url = BASE_SERVICE_URL + "/sbiqcvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("compare_file", onboardedFile);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code : " + status);
+			logger.logInfo("", "Response Body: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			int total_qc_checks = rootNode.path("total_qc_checks").asInt(0);
+			int total_qc_checks_matched = rootNode.path("total_qc_checks_matched").asInt(0);
+			int total_qc_checks_notmatched = rootNode.path("total_qc_checks_notmatched").asInt(0);
+
+			logger.logInfo("", "total_qc_checks : " + total_qc_checks);
+			logger.logInfo("", "total_qc_checks_matched : " + total_qc_checks_matched);
+			logger.logInfo("", "total_qc_checks_notmatched :" + total_qc_checks_notmatched);
+
+			if (total_qc_checks_notmatched > 0) {
+				logger.logError("", "SBI QC Check validation FAILED.");
+				String qcHtmlTable = buildQcComparisonHtmlTable(responseText);
+
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Cards onboarding QC Check validation FAILED for file: <b>" + onboardedFile + "</b>"
+								+ "<br/>QC Not Generated Cards Count : " + total_qc_checks_notmatched
+								+ "<br/>QC Generated Cards Count : " + total_qc_checks_matched + "<br>" + qcHtmlTable
+								+ "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			} else {
+				logger.logInfo("", "SBI Card PAN validation PASSED. No invalid records.");
+				String qcHtmlTable = buildQcComparisonHtmlTable(responseText);
+				logger.logInfo("", qcHtmlTable);
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"SBI Cards onboarding QC Check validation successful for file: <b>" + onboardedFile
+								+ "<br/>QC Not Generated Cards Count : " + total_qc_checks_notmatched
+								+ "<br/>QC Generated Cards Count : " + total_qc_checks_matched + "<br/>" + qcHtmlTable);
+			}
+
+		} catch (PlaywrightException e) {
+
+			// Specific handling for timeout
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "SBI Cards onboarding QC Check validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Cards onboarding QC Check validation API timed out after waiting for response.<br/>"
+								+ "File: <b>" + onboardedFile + "</b>");
+			} else {
+				throw e;
+			}
+
+		} catch (Exception e) {
+			logger.logError("", "SBI Cards onboarding QC Check validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL, "SBI Cards onboarding QC Check validation FAILED for file: "
+					+ onboardedFile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	public List<String> callSBIEmbossValidator_np_cards(String onboardedFile) {
+
+		APIRequestContext request = null;
+		Map<String, String> filenames = new HashMap<>();
+		List<String> embossFileNames = new ArrayList<>();
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context with increased timeout
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																											// seconds
+			);
+
+			String url = BASE_SERVICE_URL + "/sbicardpanvalidator/npcards";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("file_path", onboardedFile);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code : " + status);
+			logger.logInfo("", "Response Body: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+			JsonNode summaryNode = rootNode.path("summary");
+
+			// Array of card records
+			JsonNode cardDetailsNode = rootNode.path("card_details");
+			int embossFileNamePresent = 0;
+			int embossFileNameMissing = 0;
+
+			int embossFileDatePresent = 0;
+			int embossFileDateMissing = 0;
+			List<String> embossFileMissingRefs = new ArrayList<>();
+			List<String> embossDateMissingRefs = new ArrayList<>();
+
+			for (JsonNode cardNode : cardDetailsNode) {
+
+				String refNo = cardNode.path("APPLICATION_REFERENCE_NUMBER").asText();
+
+				// EMBOSS_FILE_NAME
+				JsonNode embossFileNameNode = cardNode.get("EMBOSS_FILE_NAME");
+				if (embossFileNameNode != null && !embossFileNameNode.isNull()
+						&& !embossFileNameNode.asText().trim().isEmpty()) {
+
+					embossFileNamePresent++;
+				} else {
+					embossFileNameMissing++;
+					embossFileMissingRefs.add(refNo);
+				}
+
+				// EMBOSSFILE_GENERATION_DATE
+				JsonNode embossFileDateNode = cardNode.get("EMBOSSFILE_GENERATION_DATE");
+				if (embossFileDateNode != null && !embossFileDateNode.isNull()
+						&& !embossFileDateNode.asText().trim().isEmpty()
+						&& !"None".equalsIgnoreCase(embossFileDateNode.asText())) {
+
+					embossFileDatePresent++;
+				} else {
+					embossFileDateMissing++;
+					embossDateMissingRefs.add(refNo);
+				}
+			}
+			int total = summaryNode.path("total_reference_numbers").asInt(0);
+
+			logger.logInfo("", "Total Cards Count : " + total);
+			logger.logInfo("", "===== EMBOSS FILE DETAILS VALIDATION =====");
+			logger.logInfo("", "EMBOSS_FILE_NAME Present Count : " + embossFileNamePresent);
+			logger.logInfo("", "EMBOSS_FILE_NAME Missing Count : " + embossFileNameMissing);
+
+			logger.logInfo("", "EMBOSSFILE_GENERATION_DATE Present Count : " + embossFileDatePresent);
+			logger.logInfo("", "EMBOSSFILE_GENERATION_DATE Missing Count : " + embossFileDateMissing);
+
+			if (!embossFileMissingRefs.isEmpty() && !embossDateMissingRefs.isEmpty()) {
+				logger.logError("",
+						"SBI Card Emboss validation FAILED." + "EMBOSS_FILE_NAME missing for refs : "
+								+ embossFileMissingRefs + " /n EMBOSSFILE_GENERATION_DATE missing for refs : "
+								+ embossDateMissingRefs);
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Card Emboss validation FAILED for file: <b>" + onboardedFile + "</b>"
+								+ "<br/>Emboss File Not Generated Cards Count : " + embossFileNameMissing
+								+ "<br/>Emboss File Generated Cards Count : " + embossFileNamePresent
+								+ "<b>Emboss File Gneration Validation Details</b><br/>" + panHtmlTable
+								+ "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			} else {
+				logger.logInfo("", "SBI Card PAN validation PASSED. No invalid records.");
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				filenames = getAppRefToEmbossFileMap(responseText);
+				List<String> embossFileNamesloc = new ArrayList<>(filenames.values());
+				logger.logInfo("", "Fetched files ==" + embossFileNamesloc);
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"SBI Card Emboss file generation validation successful inside CMS_CARD.CARDS table for file: <b>"
+								+ onboardedFile + "</b>" + "<br/>Emboss File Not Generated Cards Count : "
+								+ embossFileNameMissing + "<br/>Emboss File Generated Cards Count : "
+								+ embossFileNamePresent + "<br/><br/>"
+								+ "<b>Emboss File Gneration Validation Details</b><br/>" + panHtmlTable);
+				embossFileNames = embossFileNamesloc;
+				return embossFileNames;
+			}
+
+		} catch (PlaywrightException e) {
+
+			// Specific handling for timeout
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "EMBOSS Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss File generation  Validation API timed out after waiting for response.<br/>"
+								+ "File: <b>" + onboardedFile + "</b>");
+			}
+
+		} catch (Exception e) {
+			logger.logError("", "SBI Card Emboss file generation validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBI Card EMBOSS validation FAILED for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+		return embossFileNames;
+	}
+
+	public List<String> callSBIEmbossValidatorAPI2(String onboardedFile) {
+
+		APIRequestContext request = null;
+		Map<String, String> filenames = new HashMap<>();
+		List<String> embossFileNames = new ArrayList<>();
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context with increased timeout
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																											// seconds
+			);
+
+			String url = BASE_SERVICE_URL + "/sbicardpanvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("file_path", onboardedFile);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code : " + status);
+			logger.logInfo("", "Response Body: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+			JsonNode summaryNode = rootNode.path("summary");
+
+			// Array of card records
+			JsonNode cardDetailsNode = rootNode.path("card_details");
+			int embossFileNamePresent = 0;
+			int embossFileNameMissing = 0;
+
+			int embossFileDatePresent = 0;
+			int embossFileDateMissing = 0;
+			List<String> embossFileMissingRefs = new ArrayList<>();
+			List<String> embossDateMissingRefs = new ArrayList<>();
+
+			for (JsonNode cardNode : cardDetailsNode) {
+
+				String refNo = cardNode.path("APPLICATION_REFERENCE_NUMBER").asText();
+
+				// EMBOSS_FILE_NAME
+				JsonNode embossFileNameNode = cardNode.get("EMBOSS_FILE_NAME");
+				if (embossFileNameNode != null && !embossFileNameNode.isNull()
+						&& !embossFileNameNode.asText().trim().isEmpty()) {
+
+					embossFileNamePresent++;
+				} else {
+					embossFileNameMissing++;
+					embossFileMissingRefs.add(refNo);
+				}
+
+				// EMBOSSFILE_GENERATION_DATE
+				JsonNode embossFileDateNode = cardNode.get("EMBOSSFILE_GENERATION_DATE");
+				if (embossFileDateNode != null && !embossFileDateNode.isNull()
+						&& !embossFileDateNode.asText().trim().isEmpty()
+						&& !"None".equalsIgnoreCase(embossFileDateNode.asText())) {
+
+					embossFileDatePresent++;
+				} else {
+					embossFileDateMissing++;
+					embossDateMissingRefs.add(refNo);
+				}
+			}
+			int total = summaryNode.path("total_reference_numbers").asInt(0);
+
+			logger.logInfo("", "Total Cards Count : " + total);
+			logger.logInfo("", "===== EMBOSS FILE DETAILS VALIDATION =====");
+			logger.logInfo("", "EMBOSS_FILE_NAME Present Count : " + embossFileNamePresent);
+			logger.logInfo("", "EMBOSS_FILE_NAME Missing Count : " + embossFileNameMissing);
+
+			logger.logInfo("", "EMBOSSFILE_GENERATION_DATE Present Count : " + embossFileDatePresent);
+			logger.logInfo("", "EMBOSSFILE_GENERATION_DATE Missing Count : " + embossFileDateMissing);
+
+			if (!embossFileMissingRefs.isEmpty() && !embossDateMissingRefs.isEmpty()) {
+				logger.logError("",
+						"SBI Card Emboss validation FAILED." + "EMBOSS_FILE_NAME missing for refs : "
+								+ embossFileMissingRefs + " /n EMBOSSFILE_GENERATION_DATE missing for refs : "
+								+ embossDateMissingRefs);
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"SBI Card Emboss validation FAILED for file: <b>" + onboardedFile + "</b>"
+								+ "<br/>Emboss File Not Generated Cards Count : " + embossFileNameMissing
+								+ "<br/>Emboss File Generated Cards Count : " + embossFileNamePresent
+								+ "<b>Emboss File Gneration Validation Details</b><br/>" + panHtmlTable
+								+ "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			} else {
+				logger.logInfo("", "SBI Card PAN validation PASSED. No invalid records.");
+				String panHtmlTable = buildPanValidationHtmlTable(responseText);
+				filenames = getAppRefToEmbossFileMap(responseText);
+				List<String> embossFileNamesloc = new ArrayList<>(filenames.values());
+				logger.logInfo("", "Fetched files ==" + embossFileNamesloc);
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"SBI Card Emboss file generation validation successful inside CMS_CARD.CARDS table for file: <b>"
+								+ onboardedFile + "</b>" + "<br/>Emboss File Not Generated Cards Count : "
+								+ embossFileNameMissing + "<br/>Emboss File Generated Cards Count : "
+								+ embossFileNamePresent + "<br/><br/>"
+								+ "<b>Emboss File Gneration Validation Details</b><br/>" + panHtmlTable);
+				embossFileNames = embossFileNamesloc;
+				return embossFileNames;
+			}
+
+		} catch (PlaywrightException e) {
+
+			// Specific handling for timeout
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "EMBOSS Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss File generation  Validation API timed out after waiting for response.<br/>"
+								+ "File: <b>" + onboardedFile + "</b>");
+			}
+
+		} catch (Exception e) {
+			logger.logError("", "SBI Card Emboss file generation validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBI Card EMBOSS validation FAILED for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+		return embossFileNames;
+	}
+
+	public Map<String, String> calSBIAPIgetembossFileNames(String onboardedFile) {
+
+		APIRequestContext request1 = null;
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// Create API request context with increased timeout
+			request1 = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																												// seconds
+			);
+
+			String url1 = BASE_SERVICE_URL + "/sbicardpanvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("file_path", onboardedFile);
+
+			// POST request
+			APIResponse response1 = request1.post(url1, RequestOptions.create().setData(payload));
+
+			int status1 = response1.status();
+			String responseText1 = response1.text();
+
+			logger.logInfo("", "Status Code : " + status1);
+			logger.logInfo("", "Response Body: " + responseText1);
+
+			logger.logInfo("", "SBI Card PAN validation PASSED. No invalid records.");
+			String panHtmlTable = buildPanValidationHtmlTable(responseText1);
+			Map<String, String> filenames = new HashMap<>();
+			filenames = getAppRefToEmbossFileMap(responseText1);
+			List<String> embossFileNames = new ArrayList<>(filenames.values());
+			logger.logInfo("", "Fetched files ==" + embossFileNames);
+
+			return filenames;
+
+		} catch (PlaywrightException e) {
+
+			// Specific handling for timeout
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "EMBOSS Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss File generation  Validation API timed out after waiting for response.<br/>"
+								+ "File: <b>" + onboardedFile + "</b>");
+			}
+		} catch (Exception e) {
+			logger.logError("", "SBI Card Emboss file generation validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBI Card EMBOSS validation FAILED for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request1 != null) {
+				request1.dispose();
+			}
+		}
+		return null;
+	}
+
+	private boolean isValidationPassed(JsonNode rootNode) {
+		int totalOutput = rootNode.path("total_cards_count_output").asInt();
+		int totalCompared = rootNode.path("total_records_compared").asInt();
+		int matchedRecords = rootNode.path("matched_records").asInt();
+
+		return matchedRecords > 0;
+	}
+
+	public static class EmbossResultRow {
+		String customerId;
+		String embossName;
+		String primAccNo;
+		String bin;
+
+		public EmbossResultRow(String customerId, String embossName, String primAccNo, String bin) {
+			this.customerId = customerId;
+			this.embossName = embossName;
+			this.primAccNo = primAccNo;
+			this.bin = bin;
+		}
+	}
+
+	private String buildEmbossResultHtmlTable(List<EmbossResultRow> rows) {
+
+		StringBuilder html = new StringBuilder();
+
+		html.append("<table border='1' cellpadding='5' cellspacing='0' ")
+				.append("style='border-collapse:collapse;font-size:12px;'>");
+
+		html.append("<tr style='background-color:#f2f2f2;'>").append("<th>CUSTOMER_ID</th>")
+				.append("<th>EMBOSS_NAME</th>").append("<th>PRIM_ACCNO</th>").append("<th>BIN</th>").append("</tr>");
+
+		for (EmbossResultRow row : rows) {
+			html.append("<tr>").append("<td>").append(row.customerId).append("</td>").append("<td>")
+					.append(row.embossName).append("</td>").append("<td>").append(row.primAccNo).append("</td>")
+					.append("<td>").append(row.bin).append("</td>").append("</tr>");
+		}
+
+		html.append("</table>");
+		return html.toString();
+	}
+
+	private List<EmbossResultRow> extractEmbossResultRows(JsonNode rootNode) {
+
+		List<EmbossResultRow> rows = new ArrayList<>();
+		JsonNode resultsNode = rootNode.path("results");
+
+		for (JsonNode resultNode : resultsNode) {
+
+			if (!resultNode.path("record_match").asBoolean()) {
+				continue; // skip unmatched records
+			}
+
+			JsonNode fields = resultNode.path("field_validations");
+
+			String customerId = fields.path("CUSTOMER_ID").path("parsed_value").asText("");
+			String embossName = fields.path("EMBOSS_NAME").path("parsed_value").asText("");
+			String primAccNo = fields.path("PRIM_ACCNO").path("parsed_value").asText("");
+			String bin = fields.path("BIN").path("parsed_value").asText("");
+
+			rows.add(new EmbossResultRow(customerId, embossName, primAccNo, bin));
+		}
+
+		return rows;
+	}
+
+	private List<Map<String, String>> extractAllEmbossResultRows(JsonNode rootNode) {
+
+		List<Map<String, String>> rows = new ArrayList<>();
+		JsonNode resultsNode = rootNode.path("results");
+
+		for (JsonNode resultNode : resultsNode) {
+
+			if (!resultNode.path("record_match").asBoolean()) {
+				continue; // skip unmatched records
+			}
+
+			JsonNode fieldValidations = resultNode.path("field_validations");
+			Map<String, String> row = new LinkedHashMap<>();
+
+			row.put("Emboss File", resultNode.path("source_file").asText(""));
+			Iterator<Map.Entry<String, JsonNode>> fieldsIterator = fieldValidations.fields();
+			while (fieldsIterator.hasNext()) {
+
+				Map.Entry<String, JsonNode> fieldEntry = fieldsIterator.next();
+				String fieldName = fieldEntry.getKey();
+				String parsedValue = fieldEntry.getValue().path("parsed_value").asText("");
+
+				row.put(fieldName, parsedValue);
+			}
+
+			rows.add(row);
+		}
+
+		return rows;
+	}
+
+	private String buildDynamicEmbossResultHtmlTable(List<Map<String, String>> rows) {
+
+		if (rows.isEmpty()) {
+			return "<b>No matched emboss records found</b>";
+		}
+
+		StringBuilder html = new StringBuilder();
+		html.append("<table border='1' cellpadding='5' cellspacing='0' ")
+				.append("style='border-collapse:collapse;font-size:12px;'>");
+
+		// ---------- HEADER ----------
+		html.append("<tr style='background-color:#f2f2f2;'>");
+		for (String header : rows.get(0).keySet()) {
+			html.append("<th>").append(header).append("</th>");
+		}
+		html.append("</tr>");
+
+		// ---------- DATA ROWS ----------
+		for (Map<String, String> row : rows) {
+			html.append("<tr>");
+			for (String value : row.values()) {
+				html.append("<td>").append(value).append("</td>");
+			}
+			html.append("</tr>");
+		}
+
+		html.append("</table>");
+		return html.toString();
+	}
+
+	/**
+	 * Extracts emboss_record_details from API response and builds HTML tables
+	 * showing every field, every separator with serial numbers per emboss file.
+	 */
+	private String buildEmbossRecordDetailsHtml(JsonNode rootNode) {
+
+		JsonNode detailsNode = rootNode.path("emboss_record_details");
+
+		if (detailsNode.isMissingNode() || !detailsNode.isArray() || detailsNode.size() == 0) {
+			return "<b>No emboss record details available</b>";
+		}
+
+		StringBuilder html = new StringBuilder();
+
+		for (JsonNode record : detailsNode) {
+
+			String sourceFile = record.path("source_file").asText("Unknown");
+			String cif = record.path("cif").asText("");
+
+			html.append("<h4 style='margin-top:20px;'>Emboss File: ").append(escapeHtml(sourceFile)).append(" | CIF: ")
+					.append(escapeHtml(cif)).append("</h4>");
+
+			// ---- Main Fields Table ----
+			html.append("<b>Main Fields (Space Separated)</b>");
+			html.append(buildSectionTable(record.path("main_fields")));
+
+			// ---- Track 1 Breakdown ----
+			html.append("<b style='margin-top:10px;display:block;'>Track 1 Breakdown</b>");
+			html.append(buildSectionTable(record.path("track1_breakdown")));
+
+			// ---- Track 2 Breakdown ----
+			html.append("<b style='margin-top:10px;display:block;'>Track 2 Breakdown</b>");
+			html.append(buildSectionTable(record.path("track2_breakdown")));
+
+			// ---- Track2EquivData57 Breakdown ----
+			html.append("<b style='margin-top:10px;display:block;'>Track 2EquivData57 Breakdown</b>");
+			html.append(buildSectionTable(record.path("track2_equiv_breakdown")));
+
+			// ---- Track1Discretionary9F1F Breakdown ----
+			html.append("<b style='margin-top:10px;display:block;'>Track1Discretionary9F1F Breakdown</b>");
+			html.append(buildSectionTable(record.path("track1_discretionary_breakdown")));
+
+			html.append("<hr style='margin:15px 0;'/>");
+		}
+
+		return html.toString();
+	}
+
+	/**
+	 * Builds an HTML table for a section (main_fields, track1_breakdown, etc.)
+	 * Columns: Sr.No | Field Name | Width | Value Present on File
+	 */
+	private String buildSectionTable(JsonNode sectionArray) {
+
+		if (sectionArray.isMissingNode() || !sectionArray.isArray() || sectionArray.size() == 0) {
+			return "<i>No data</i><br/>";
+		}
+
+		StringBuilder table = new StringBuilder();
+		table.append("<table border='1' cellpadding='4' cellspacing='0' ")
+				.append("style='border-collapse:collapse;font-size:11px;margin:5px 0 10px 0;width:100%;'>");
+
+		// Header
+		table.append("<tr style='background-color:#d9edf7;font-weight:bold;'>")
+				.append("<th style='width:50px;'>Sr.No</th>").append("<th>Field Name</th>")
+				.append("<th style='width:80px;'>Width</th>").append("<th>Value Present on File</th>").append("</tr>");
+
+		// Data rows
+		for (JsonNode field : sectionArray) {
+			int srNo = field.path("sr_no").asInt(0);
+			String fieldName = field.path("field_name").asText("");
+			String width = field.path("width").asText("");
+			String value = field.path("value").asText("");
+
+			// Highlight separators with a light background
+			boolean isSeparator = fieldName.equals("%B") || fieldName.equals("^") || fieldName.equals(";")
+					|| fieldName.equals("=") || fieldName.equals("?") || fieldName.equals("D")
+					|| fieldName.startsWith("0 (Filler)");
+
+			String rowStyle = isSeparator ? " style='background-color:#f9f9f9;color:#888;'" : "";
+
+			table.append("<tr").append(rowStyle).append(">").append("<td style='text-align:center;'>").append(srNo)
+					.append("</td>").append("<td>").append(escapeHtml(fieldName)).append("</td>")
+					.append("<td style='text-align:center;'>").append(escapeHtml(width)).append("</td>")
+					.append("<td><code>").append(escapeHtml(value)).append("</code></td>").append("</tr>");
+		}
+
+		table.append("</table>");
+		return table.toString();
+	}
+
+	/**
+	 * Simple HTML escape utility
+	 */
+	private String escapeHtml(String text) {
+		if (text == null)
+			return "";
+		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'",
+				"&#39;");
+	}
+
+	public void callSBI_EmbossFile_parse_compare_validatorAPI(String inputfile, String outputpath) {
+
+		APIRequestContext request = null;
+		APIRequestContext request1 = null;
+		Map<String, String> filenames = null;
+
+		try (Playwright playwright = Playwright.create()) {
+
+			request1 = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+			// seconds
+			);
+
+			String url1 = BASE_SERVICE_URL + "/sbicardpanvalidator";
+
+			Map<String, Object> payload1 = new HashMap<>();
+			payload1.put("file_path", inputfile);
+
+// POST request
+			APIResponse response1 = request1.post(url1, RequestOptions.create().setData(payload1));
+
+			int status1 = response1.status();
+			String responseText1 = response1.text();
+
+			logger.logInfo("", "Status Code API1: " + status1);
+			logger.logInfo("", "Response Body API1: " + responseText1);
+
+			filenames = getAppRefToEmbossFileMap(responseText1);
+			List<String> embossFileNames = new ArrayList<>(filenames.values());
+			logger.logInfo("", "Fetched files ==" + embossFileNames);
+
+			// Create API request context with increased timeout
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																											// seconds
+			);
+
+			String url = BASE_SERVICE_URL + "/sbiembossvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("input_file", inputfile);
+			payload.put("folder_path", outputpath);
+			payload.put("allowed_files", embossFileNames);
+
+			// POST request
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code API2: " + status);
+			logger.logInfo("", "Response Body: API2" + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			if (isValidationPassed(rootNode)) {
+
+				List<Map<String, String>> rows = extractAllEmbossResultRows(rootNode);
+				String embossHtmlTable = buildDynamicEmbossResultHtmlTable(rows);
+
+				// NEW: Build detailed emboss record breakdown tables
+				String embossDetailsHtml = buildEmbossRecordDetailsHtml(rootNode);
+
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"<b>Emboss File Validation PASSED : EMBOSS-compliant results file generated successfully, "
+								+ "adhering to standard reporting protocols.</b><br/><br/>"
+								+ "<b>Emboss Record Comparison</b><br/>" + embossHtmlTable + "<br/><br/>"
+								+ "<b>Emboss File Format Details (All Fields & Separators)</b><br/>"
+								+ embossDetailsHtml);
+
+			} else {
+
+				List<Map<String, String>> rows = extractAllEmbossResultRows(rootNode);
+				String embossHtmlTable = buildDynamicEmbossResultHtmlTable(rows);
+
+				// NEW: Build detailed emboss record breakdown tables
+				String embossDetailsHtml = buildEmbossRecordDetailsHtml(rootNode);
+
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>Emboss Generation Validation FAILED</b><br/>" + "<b>Emboss Record Comparison</b><br/>"
+								+ embossHtmlTable + "<br/><br/>"
+								+ "<b>Emboss File Format Details (All Fields & Separators)</b><br/>" + embossDetailsHtml
+								+ "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			}
+		} catch (PlaywrightException e) {
+
+			// Specific handling for timeout
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "EMBOSS Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss Validation API timed out after waiting for response.<br/>");
+			} else {
+				throw e;
+			}
+
+		} catch (Exception e) {
+			logger.logError("", "SBI Card Emboss FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBI Card EMBOSS validation FAILED for file: " + inputfile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	public Map<String, String> api_sbi_CAF_file_generation_validator(String onboardedFile, String cafurl) {
+		logger.logInfo("", "api_sbi_Emboss_file_generation_validator invoked");
+		APIRequestContext request1 = null;
+		APIRequestContext request2 = null;
+		APIRequestContext request3 = null;
+		Map<String, String> pandata = new HashMap<>();
+
+		try (Playwright playwright = Playwright.create()) {
+
+			// ============ API 1: PAN Validator ============
+			request1 = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url1 = BASE_SERVICE_URL + "/sbicardpanvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("file_path", onboardedFile);
+
+			APIResponse response1 = request1.post(url1, RequestOptions.create().setData(payload));
+
+			int status1 = response1.status();
+			String responseText1 = response1.text();
+
+			logger.logInfo("", "Status Code : " + status1);
+			logger.logInfo("", "Response Body: " + responseText1);
+
+			String panHtmlTable = buildPanValidationHtmlTable(responseText1);
+			pandata = getAppRefToPanMap(responseText1);
+			List<String> pandetails = new ArrayList<>(pandata.values());
+			logger.logInfo("", "Fetched Pan data ==" + pandetails);
+
+			// Log PAN validation to report
+			ExtentManager.getExtentTest().log(Status.PASS, "<b>PAN Data Received </b><br/>" + panHtmlTable);
+
+			// ============ API 2: ISO Message Emboss ============
+			request2 = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url2 = BASE_SERVICE_URL + "/getisomessageemboss";
+
+			Map<String, Object> payload2 = new HashMap<>();
+			payload2.put("pan_encrypt_list", pandetails);
+
+			APIResponse response2 = request2.post(url2, RequestOptions.create().setData(payload2));
+
+			int status2 = response2.status();
+			String responseText2 = response2.text();
+
+			logger.logInfo("", "Status Code : " + status2);
+			logger.logInfo("", "Response Body: " + responseText2);
+
+			// ============ API 3: Decrypt ISO Messages ============
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode root = mapper.readTree(responseText2);
+			JsonNode dataArray = root.get("data");
+
+			request3 = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			// === Before the for loop, declare a list to collect rows ===
+			List<Map<String, Object>> decryptedResults = new ArrayList<>();
+
+			String decryptUrl = cafurl;
+
+			for (JsonNode node : dataArray) {
+
+				String pan = node.get("ENCRYPTED_PAN").asText();
+				String requestMsg = node.get("REQUEST_MESSAGE").asText();
+				String responseMsg = node.get("RESPONSE_MESSAGE").asText();
+
+				logger.logInfo("", "Processing PAN: " + pan);
+
+				// Store per-PAN results
+				Map<String, Object> rowData = new LinkedHashMap<>();
+				rowData.put("ENCRYPTED_PAN", pan);
+
+				JsonNode decryptedRequest = null;
+				JsonNode decryptedResponse = null;
+
+				// --- Decrypt REQUEST_MESSAGE ---
+				if (!requestMsg.equals("NA")) {
+					JsonNode reqpayload;
+					String trimmed = requestMsg.trim();
+
+					if (trimmed.startsWith("\"{")) {
+						String innerJson = mapper.readValue(trimmed, String.class);
+						reqpayload = mapper.readTree(innerJson);
+					} else if (trimmed.startsWith("{")) {
+						reqpayload = mapper.readTree(trimmed);
+					} else {
+						ObjectNode obj = mapper.createObjectNode();
+						obj.put("data", trimmed);
+						reqpayload = obj;
+					}
+
+					String reqPayloadStr = mapper.writeValueAsString(reqpayload);
+
+					APIResponse decryptReqResp = request3.post(decryptUrl,
+							RequestOptions.create().setHeader("Authorization", "Bearer " + getToken1())
+									.setHeader("Content-Type", "application/json").setData(reqPayloadStr));
+
+					logger.logInfo("", "Request Decrypt Status: " + decryptReqResp.status());
+					logger.logInfo("", "Request Decrypt Body: " + decryptReqResp.text());
+
+					if (decryptReqResp.status() == 200) {
+						decryptedRequest = mapper.readTree(decryptReqResp.text());
+					}
+				}
+
+				// --- Decrypt RESPONSE_MESSAGE ---
+				if (!responseMsg.equals("NA")) {
+					JsonNode responsepayload;
+					String trimmedRes = responseMsg.trim();
+
+					if (trimmedRes.startsWith("\"{")) {
+						String innerJsonRes = mapper.readValue(trimmedRes, String.class);
+						responsepayload = mapper.readTree(innerJsonRes);
+					} else if (trimmedRes.startsWith("{")) {
+						responsepayload = mapper.readTree(trimmedRes);
+					} else {
+						ObjectNode obj = mapper.createObjectNode();
+						obj.put("data", trimmedRes);
+						responsepayload = obj;
+					}
+
+					@SuppressWarnings("unchecked")
+					Map<String, Object> resPayloadMap = mapper.convertValue(responsepayload, Map.class);
+
+					APIResponse decryptResp = request3.post(decryptUrl,
+							RequestOptions.create().setHeader("Authorization", "Bearer " + getToken1())
+									.setHeader("Content-Type", "application/json").setData(resPayloadMap));
+
+					logger.logInfo("", "Response Decrypt Status: " + decryptResp.status());
+					logger.logInfo("", "Response Decrypt Body: " + decryptResp.text());
+
+					if (decryptResp.status() == 200) {
+						decryptedResponse = mapper.readTree(decryptResp.text());
+					}
+				}
+
+				rowData.put("decryptedRequest", decryptedRequest);
+				rowData.put("decryptedResponse", decryptedResponse);
+				decryptedResults.add(rowData);
+			}
+
+			// === Build HTML table after the loop ===
+			String cafHtmlTable = buildCafDecryptHtmlTable(decryptedResults);
+
+			ExtentManager.getExtentTest().log(Status.PASS, "<b>CAF Generation Validation PASSED</b><br/>" + "File: <b>"
+					+ onboardedFile + "</b><br/><br/>" + cafHtmlTable);
+
+			ExtentManager.getExtentTest().log(Status.PASS,
+					"<b>CAF Generation Validation PASSED</b><br/>" + "File: <b>" + onboardedFile + "</b>");
+
+		} catch (PlaywrightException e) {
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "EMBOSS Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss File generation Validation API timed out.<br/>" + "File: <b>" + onboardedFile + "</b>");
+			} else {
+				logger.logError("", "Playwright error: " + e.getMessage());
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss validation failed with Playwright error.<br/>" + "Error: " + e.getMessage());
+			}
+		} catch (Exception e) {
+			logger.logError("", "SBI Card Emboss file generation validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"SBI Card EMBOSS validation FAILED for file: " + onboardedFile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request1 != null)
+				request1.dispose();
+			if (request2 != null)
+				request2.dispose();
+			if (request3 != null)
+				request3.dispose();
+		}
+
+		return pandata; // FIXED: return actual data
+	}
+
+	private String buildCafDecryptHtmlTable(List<Map<String, Object>> decryptedResults) {
+		// Collect all unique field keys from both request and response across all PANs
+		Set<String> allRequestFields = new LinkedHashSet<>();
+		Set<String> allResponseFields = new LinkedHashSet<>();
+
+		for (Map<String, Object> row : decryptedResults) {
+			JsonNode req = (JsonNode) row.get("decryptedRequest");
+			JsonNode res = (JsonNode) row.get("decryptedResponse");
+			if (req != null) {
+				req.fieldNames().forEachRemaining(allRequestFields::add);
+			}
+			if (res != null) {
+				res.fieldNames().forEachRemaining(allResponseFields::add);
+			}
+		}
+
+		StringBuilder html = new StringBuilder();
+
+		// ---- REQUEST TABLE ----
+		html.append("<h4 style='color:#2E86C1;'>Decrypted Request Messages</h4>");
+		html.append("<table border='1' cellpadding='5' cellspacing='0' ")
+				.append("style='border-collapse:collapse; font-size:12px; width:100%;'>");
+
+		// Header row
+		html.append("<tr style='background-color:#2E86C1; color:white;'>");
+		html.append("<th>S.No</th>");
+		html.append("<th>ENCRYPTED_PAN</th>");
+		for (String field : allRequestFields) {
+			html.append("<th>").append(field).append("</th>");
+		}
+		html.append("</tr>");
+
+		// Data rows
+		int sno = 1;
+		for (Map<String, Object> row : decryptedResults) {
+			String pan = (String) row.get("ENCRYPTED_PAN");
+			JsonNode req = (JsonNode) row.get("decryptedRequest");
+
+			String bgColor = (sno % 2 == 0) ? "#F2F3F4" : "#FFFFFF";
+			html.append("<tr style='background-color:").append(bgColor).append(";'>");
+			html.append("<td>").append(sno++).append("</td>");
+			html.append("<td style='word-break:break-all; max-width:150px;'>").append(pan).append("</td>");
+
+			for (String field : allRequestFields) {
+				String val = (req != null && req.has(field)) ? req.get(field).asText() : "N/A";
+				html.append("<td style='word-break:break-all;'>").append(val).append("</td>");
+			}
+			html.append("</tr>");
+		}
+		html.append("</table><br/>");
+
+		// ---- RESPONSE TABLE ----
+		html.append("<h4 style='color:#27AE60;'>Decrypted Response Messages</h4>");
+		html.append("<table border='1' cellpadding='5' cellspacing='0' ")
+				.append("style='border-collapse:collapse; font-size:12px; width:100%;'>");
+
+		// Header row
+		html.append("<tr style='background-color:#27AE60; color:white;'>");
+		html.append("<th>S.No</th>");
+		html.append("<th>ENCRYPTED_PAN</th>");
+		for (String field : allResponseFields) {
+			html.append("<th>").append(field).append("</th>");
+		}
+		html.append("</tr>");
+
+		// Data rows
+		sno = 1;
+		for (Map<String, Object> row : decryptedResults) {
+			String pan = (String) row.get("ENCRYPTED_PAN");
+			JsonNode res = (JsonNode) row.get("decryptedResponse");
+
+			String bgColor = (sno % 2 == 0) ? "#F2F3F4" : "#FFFFFF";
+			html.append("<tr style='background-color:").append(bgColor).append(";'>");
+			html.append("<td>").append(sno++).append("</td>");
+			html.append("<td style='word-break:break-all; max-width:150px;'>").append(pan).append("</td>");
+
+			for (String field : allResponseFields) {
+				String val = (res != null && res.has(field)) ? res.get(field).asText() : "N/A";
+				html.append("<td style='word-break:break-all;'>").append(val).append("</td>");
+			}
+			html.append("</tr>");
+		}
+		html.append("</table>");
+
+		return html.toString();
+	}
+
+	public static Map<String, Object> callSelfHealApi(Playwright playwright, String dom, String brokenLocator,
+			String exceptionMessage, String intent) throws Exception {
+
+		// Create API request context
+		APIRequestContext request = playwright.request()
+				.newContext(new APIRequest.NewContextOptions().setTimeout(180000));
+
+		// Self-heal API URL
+		String url = "http://127.0.0.1:1001/self-heal";
+
+		// Build payload
+		Map<String, Object> payload = new HashMap<>();
+		payload.put("dom", dom);
+		payload.put("broken_locator", brokenLocator);
+		payload.put("exception", exceptionMessage);
+		payload.put("intent", intent);
+
+		// POST request
+		APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+		if (response.status() != 200) {
+			throw new RuntimeException("Self-heal API failed with status: " + response.status());
+		}
+
+		// Parse JSON response
+		ObjectMapper mapper = new ObjectMapper();
+		Map<String, Object> responseMap = mapper.readValue(response.text(), Map.class);
+
+		request.dispose();
+		return responseMap;
+	}
+
+	public String gettoken() {
+		String token = null;
+		Page page = WebDriverUtil.getPage();
+		page.onRequest(request -> {
+			String auth = request.headers().get("authorization");
+			if (auth != null && auth.startsWith("Bearer ")) {
+				String latestToken = auth.replace("Bearer ", "");
+				// token = latestToken;
+				System.out.println("Updated Token=" + latestToken);
+			}
+		});
+		return token;
+	}
+
+	public String getToken1() throws InterruptedException {
+
+		Page page = WebDriverUtil.getPage();
+		AtomicReference<String> tokenRef = new AtomicReference<>();
+
+		page.onRequest(request -> {
+			String auth = request.headers().get("authorization");
+
+			if (auth != null && auth.startsWith("Bearer ")) {
+				String latestToken = auth.replace("Bearer ", "");
+				tokenRef.set(latestToken);
+
+				System.out.println("Updated Token = " + latestToken);
+			}
+		});
+		sleep(1000);
+		clickBase(page.locator("div").filter(new Locator.FilterOptions().setHasText("Scheduler")).nth(3),
+				"Click Scheduler Menu");
+		sleep(1000);
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Job scheduler and alerts")),
+				"Click Job Scheduler and Alerts Link");
+		sleep(1000);
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Dashboard")),
+				"Click Dashboard Link");
+
+		// Wait for token
+		int maxWaitMs = 30000;
+		int waited = 0;
+
+		while (tokenRef.get() == null && waited < maxWaitMs) {
+			Thread.sleep(200);
+			waited += 200;
+		}
+
+		if (tokenRef.get() == null) {
+			throw new RuntimeException("Token not captured");
+		}
+
+		return tokenRef.get();
+	}
+
+	public void callCustomerOnboardingUploadAPI(String filePath) {
+
+		APIRequestContext request = null;
+
+		try (Playwright playwright = Playwright.create()) {
+			System.out.println("inside callCustomerOnboardingUploadAPI");
+			// Create API request context with increased timeout
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000) // 120
+																											// seconds
+			);
+
+			String url = "http://a6207894b32a949f2a124b2a9cabbfc8-cd7e170a6d02d5c5.elb.ap-south-1.amazonaws.com/sbi/card-issuance/s3/upload";
+
+			// Get token from your existing method
+			String token = getToken1();
+
+			// Build multipart form data
+			APIResponse response = request.post(url, RequestOptions.create()
+					.setHeader("Authorization", "Bearer " + token).setHeader("tenantCode", "SBI")
+					.setMultipart(FormData.create().set("file", Paths.get(filePath)).set("folderPath", "onboardfile")));
+
+			int status = response.status();
+			String responseText = response.text();
+			System.out.println(responseText);
+
+			logger.logInfo("", "Status Code : " + status);
+			logger.logInfo("", "Response Body: " + responseText);
+
+			if (status == 200) {
+				logger.logInfo("", "Customer Onboarding file upload PASSED.");
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"Customer Onboarding file uploaded successfully to S3." + "<br/>File: <b>" + filePath + "</b>"
+								+ "<br/>Folder: onboardfile" + "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			} else {
+				logger.logError("", "Customer Onboarding file upload FAILED. Status: " + status);
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Customer Onboarding file upload FAILED." + "<br/>File: <b>" + filePath + "</b>"
+								+ "<br/>Status Code: " + status + "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			}
+
+		} catch (PlaywrightException e) {
+
+			if (e.getMessage().contains("Request timed out")) {
+				logger.logError("", "Customer Onboarding Upload API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Customer Onboarding Upload API timed out after waiting for response.<br/>" + "File: <b>"
+								+ filePath + "</b>");
+			} else {
+				throw e;
+			}
+
+		} catch (Exception e) {
+			System.out.println(e.getMessage());
+			logger.logError("", "Customer Onboarding file upload FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"Customer Onboarding file upload FAILED for file: " + filePath + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	public void validateSbiEmbossFileComparison_NPCards(String inputfile, String outputpath) {
+		APIRequestContext request = null;
+		List<String> embossFileNames = new ArrayList<>();
+
+		// Polling Configuration
+		int maxRetries = 2; // Adjust based on system latency
+		int retryIntervalMs = 30000; // 30 seconds interval
+		boolean isEmbossReady = false;
+
+		try (Playwright playwright = Playwright.create()) {
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String panUrl = BASE_SERVICE_URL + "/sbicardpanvalidator/npcards";
+			Map<String, Object> panPayload = new HashMap<>();
+			panPayload.put("file_path", inputfile);
+
+			// --- STEP 1: Polling for Emboss File Names ---
+			int attempt = 0;
+			String lastPanResponse = "";
+
+			while (attempt < maxRetries) {
+				attempt++;
+				logger.logInfo("", "Polling for Emboss File Generation... Attempt: " + attempt);
+
+				APIResponse panResponse = request.post(panUrl, RequestOptions.create().setData(panPayload));
+				lastPanResponse = panResponse.text();
+
+				ObjectMapper mapper = new ObjectMapper();
+				JsonNode rootNode = mapper.readTree(lastPanResponse);
+				JsonNode cardDetails = rootNode.path("card_details");
+
+				boolean allFilesGenerated = true;
+				List<String> currentBatchFiles = new ArrayList<>();
+
+				for (JsonNode card : cardDetails) {
+					String fileName = card.path("EMBOSS_FILE_NAME").asText().trim();
+					if (fileName.isEmpty() || "null".equalsIgnoreCase(fileName)
+							|| card.path("EMBOSS_FILE_NAME").isNull()) {
+						allFilesGenerated = false;
+						break;
+					}
+					if (!currentBatchFiles.contains(fileName)) {
+						currentBatchFiles.add(fileName);
+					}
+				}
+
+				if (allFilesGenerated && !currentBatchFiles.isEmpty()) {
+					embossFileNames = currentBatchFiles;
+					isEmbossReady = true;
+					logger.logInfo("", "All Emboss files generated: " + embossFileNames);
+
+					// Log success for the polling phase
+					String panHtmlTable = buildPanValidationHtmlTable(lastPanResponse);
+					ExtentManager.getExtentTest().log(Status.PASS,
+							"<b>Step 1: Emboss File Generation Verified</b><br/>" + panHtmlTable);
+					break;
+				}
+
+				logger.logInfo("",
+						"Emboss files not ready yet. Retrying in " + (retryIntervalMs / 1000) + " seconds...");
+				Thread.sleep(retryIntervalMs);
+			}
+
+			if (!isEmbossReady) {
+				String panHtmlTable = buildPanValidationHtmlTable(lastPanResponse);
+				ExtentManager.getExtentTest().log(Status.FAIL, "<b>Step 1: Emboss File Generation TIMED OUT</b><br/>"
+						+ "Emboss file names were not populated in CMS_CARD.CARDS within the expected time.<br/>"
+						+ panHtmlTable);
+				return; // Stop execution if files aren't ready
+			}
+
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url = BASE_SERVICE_URL + "/sbinpembossvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("input_file", inputfile);
+			payload.put("folder_path", outputpath);
+			payload.put("allowed_files", embossFileNames);
+
+			// POST request to the second API (Validator)
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code API2: " + status);
+			logger.logInfo("", "Response Body API2: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			if (isValidationPassed(rootNode)) {
+				List<Map<String, String>> rows = extractAllEmbossResultRows(rootNode);
+				String embossHtmlTable = buildDynamicEmbossResultHtmlTable(rows);
+				String embossDetailsHtml = buildEmbossRecordDetailsHtml(rootNode);
+
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"<b>[STATIC TEST] Emboss File Validation PASSED</b><br/>"
+								+ "Validated against static file list.<br/><br/>"
+								+ "<b>Emboss Record Comparison</b><br/>" + embossHtmlTable + "<br/><br/>"
+								+ "<b>Emboss File Format Details</b><br/>" + embossDetailsHtml);
+			} else {
+				List<Map<String, String>> rows = extractAllEmbossResultRows(rootNode);
+				String embossHtmlTable = buildDynamicEmbossResultHtmlTable(rows);
+				String embossDetailsHtml = buildEmbossRecordDetailsHtml(rootNode);
+
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>[STATIC TEST] Emboss Generation Validation FAILED</b><br/>"
+								+ "<b>Emboss Record Comparison</b><br/>" + embossHtmlTable + "<br/><br/>"
+								+ "<b>Emboss File Format Details</b><br/>" + embossDetailsHtml
+								+ "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			}
+		} catch (Exception e) {
+			logger.logError("", "SBI Card Emboss STATIC TEST FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL, "SBI Card EMBOSS static validation FAILED for file: "
+					+ inputfile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	public void validateSbiEmbossFileComparison_NPCards_StaticTest(String inputfile, String outputpath) {
+		APIRequestContext request = null;
+
+		try (Playwright playwright = Playwright.create()) {
+			// --- STATIC TESTING SECTION ---
+			// Bypassing the first API call and using static file names as requested
+			List<String> embossFileNames = Arrays.asList("EMBSBILCMCTMD135N21082026016.txt",
+					"EMBSBILCMCTVWS14N21082026018.txt", "EMBSBILCMCTMD135N21082026016.txt",
+					"EMBSBILCMCTMD135N21082026016.txt", "EMBSBILCMCTVWS14N21082026018.txt");
+
+			logger.logInfo("", "TEST MODE: Using static emboss file names: " + embossFileNames);
+			// ------------------------------
+
+			// Create API request context for the validator
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url = BASE_SERVICE_URL + "/sbinpembossvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("input_file", inputfile);
+			payload.put("folder_path", outputpath);
+			payload.put("allowed_files", embossFileNames);
+
+			// POST request to the second API (Validator)
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code API2: " + status);
+			logger.logInfo("", "Response Body API2: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			if (isValidationPassed(rootNode)) {
+				List<Map<String, String>> rows = extractAllEmbossResultRows(rootNode);
+				String embossHtmlTable = buildDynamicEmbossResultHtmlTable(rows);
+				String embossDetailsHtml = buildEmbossRecordDetailsHtml(rootNode);
+
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"<b>[STATIC TEST] Emboss File Validation PASSED</b><br/>"
+								+ "Validated against static file list.<br/><br/>"
+								+ "<b>Emboss Record Comparison</b><br/>" + embossHtmlTable + "<br/><br/>"
+								+ "<b>Emboss File Format Details</b><br/>" + embossDetailsHtml);
+			} else {
+				List<Map<String, String>> rows = extractAllEmbossResultRows(rootNode);
+				String embossHtmlTable = buildDynamicEmbossResultHtmlTable(rows);
+				String embossDetailsHtml = buildEmbossRecordDetailsHtml(rootNode);
+
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>[STATIC TEST] Emboss Generation Validation FAILED</b><br/>"
+								+ "<b>Emboss Record Comparison</b><br/>" + embossHtmlTable + "<br/><br/>"
+								+ "<b>Emboss File Format Details</b><br/>" + embossDetailsHtml
+								+ "<br/>Response:<br/><pre>" + responseText + "</pre>");
+			}
+		} catch (Exception e) {
+			logger.logError("", "SBI Card Emboss STATIC TEST FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL, "SBI Card EMBOSS static validation FAILED for file: "
+					+ inputfile + "<br/>Error: " + e.getMessage());
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	// Single method
+
+	public void callSingleCustomerValidator(String cbssId) {
+		try (Playwright playwright = Playwright.create()) {
+			APIRequestContext request = playwright.request().newContext();
+			String url = BASE_SERVICE_URL + "/singlevalidator";
+			System.out.println(url);
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("cbs_customer_id", cbssId);
+
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+			String responseText = response.text();
+
+			if (response.status() != 200 || !responseText.trim().startsWith("{")) {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Non‑JSON response for CBS ID " + cbssId + "<br/><pre>" + responseText + "</pre>");
+				return;
+			}
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			String status = rootNode.path("status").asText("N/A");
+			String cbsIdValue = rootNode.path("cbs_id").asText(cbssId);
+
+			// Schema & Table info (hardcoded for now, can be made configurable)
+			String schemaName = "CMS_CARD";
+			String tableName = "CUSTOMER_ENROLLMENT";
+
+			// Build HTML table for Extent Report
+			StringBuilder htmlTable = new StringBuilder();
+			htmlTable.append("<table border='1' style='border-collapse:collapse;width:80%'>")
+					.append("<tr style='background-color:#f2f2f2'>")
+					.append("<th>Schema</th><th>Table</th><th>CBS Customer ID</th><th>Status</th><th>Is Present</th>")
+					.append("</tr>").append("<tr>").append("<td>").append(schemaName).append("</td>").append("<td>")
+					.append(tableName).append("</td>").append("<td>").append(cbsIdValue).append("</td>").append("<td>")
+					.append(status).append("</td>").append("<td>")
+					.append("valid".equalsIgnoreCase(status) ? "InPresent" : "NoPresent").append("</td>")
+					.append("</tr>").append("</table>");
+
+			if ("valid".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"Customer Validation PASSED<br/>" + htmlTable.toString());
+			} else if ("invalid".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Customer Validation FAILED<br/>" + htmlTable.toString());
+			} else if (rootNode.has("error")) {
+				String errorMsg = rootNode.get("error").asText();
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"API Error Returned: " + errorMsg + "<br/>" + htmlTable.toString());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Unexpected API Response<br/><pre>" + responseText + "</pre>");
+			}
+
+			request.dispose();
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, "Single validation failed.<br/>Error: " + e.getMessage());
+		}
+	}
+
+	public void callSBISinglePanValidatorAPI(String GlobalReferenceNo) {
+		try (Playwright playwright = Playwright.create()) {
+			APIRequestContext request = playwright.request()
+					.newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url = BASE_SERVICE_URL + "/singlepanvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("application_reference_number", GlobalReferenceNo);
+
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+			String responseText = response.text();
+			logger.logInfo("", "Response Body: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			String referenceId = rootNode.path("reference_number").asText(GlobalReferenceNo);
+			String status = rootNode.path("status").asText("N/A");
+			String panNo = rootNode.path("pan_no").asText("N/A");
+			String panHash = rootNode.path("pan_hash").asText("N/A");
+
+			// Build HTML table for Extent Report
+			StringBuilder panHtmlTable = new StringBuilder();
+			panHtmlTable.append("<table border='1' style='border-collapse:collapse;width:80%'>")
+					.append("<tr style='background-color:#f2f2f2'>")
+					.append("<th>Global Reference No</th><th>Status</th><th>PAN</th><th>PAN Hash</th>").append("</tr>")
+					.append("<tr>").append("<td>").append(referenceId).append("</td>").append("<td>").append(status)
+					.append("</td>").append("<td>").append(panNo).append("</td>").append("<td>").append(panHash)
+					.append("</td>").append("</tr>").append("</table>");
+
+			if ("pan_generated".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"<b>PAN Validation PASSED</b><br/>" + panHtmlTable.toString());
+			} else if ("pan_not_generated".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>PAN Validation FAILED - PAN not generated</b><br/>" + panHtmlTable.toString());
+			} else if ("not_present".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>PAN Validation FAILED - Reference not found in DB</b><br/>" + panHtmlTable.toString());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>Unexpected API Response</b><br/><pre>" + responseText + "</pre>");
+			}
+
+			request.dispose();
+		} catch (Exception e) {
+			logger.logError("", "Single PAN validation FAILED. " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"Single PAN validation FAILED.<br/>Error: " + e.getMessage());
+		}
+	}
+
+	public String callSBISingleEmbossValidatorAPI(String globalReferenceId) {
+		APIRequestContext request = null;
+		try (Playwright playwright = Playwright.create()) {
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url = BASE_SERVICE_URL + "/singleembossvalidator";
+
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("application_reference_number", globalReferenceId.trim());
+
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+			String responseText = response.text();
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			String status = rootNode.path("status").asText("N/A");
+			String embossFileName = rootNode.path("emboss_file_name").asText("N/A");
+			String embossFileDate = rootNode.path("embossfile_generation_date").asText("N/A");
+			String panNo = rootNode.path("pan_no").asText("N/A");
+
+			// Build HTML table for Extent Report
+			String tableHtml = "<table border='1' style='border-collapse:collapse;width:100%'>"
+					+ "<tr style='background-color:#f2f2f2'>"
+					+ "<th>Reference No</th><th>Status</th><th>Emboss File Name</th><th>Emboss File Date</th><th>PAN</th></tr>"
+					+ "<tr><td>" + globalReferenceId + "</td><td>" + status + "</td><td>" + embossFileName + "</td><td>"
+					+ embossFileDate + "</td><td>" + panNo + "</td></tr>" + "</table>";
+
+			if ("emboss_generated".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.PASS, "Emboss file validation PASSED<br/>" + tableHtml);
+			} else if ("emboss_not_generated".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss file validation FAILED (file not generated)<br/>" + tableHtml);
+			} else if ("not_present".equalsIgnoreCase(status)) {
+				ExtentManager.getExtentTest().log(Status.FAIL, "Reference number not found in DB<br/>" + tableHtml);
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL, "Unexpected API response<br/>" + responseText);
+			}
+
+			return status;
+		} catch (Exception e) {
+			ExtentManager.getExtentTest().log(Status.FAIL, "Single Emboss validation FAILED for reference: "
+					+ globalReferenceId + "<br/>Error: " + e.getMessage());
+			return "error";
+		} finally {
+			if (request != null) {
+				request.dispose();
+			}
+		}
+	}
+
+	String cardType = SBI_SingleRequestPage.getCardType();
+
+	public void callSBI_SingleEmbossFile_parse_compare_validatorAPI(Object data, String outputpath) {
+		APIRequestContext request = null;
+		APIRequestContext request1 = null;
+
+		try (Playwright playwright = Playwright.create()) {
+			// Step 1: PAN validation
+			request1 = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url1 = BASE_SERVICE_URL + "/sbisinglepanvalidator";
+
+			String cardType = SBI_SingleRequestPage.getCardType();
+
+			JsonNode rootNode2 = new ObjectMapper().valueToTree(data);
+
+			String globalReferenceNo = rootNode2.path(cardType).path("basicInformation").get(0)
+					.path("GlobalReferenceNo").asText();
+
+			Map<String, Object> payload1 = new HashMap<>();
+			payload1.put("GlobalReferenceNo", globalReferenceNo);
+
+			System.out.println("PAN Payload: " + payload1);
+
+			// payload1.put("json_data", data);
+
+			APIResponse response1 = request1.post(url1, RequestOptions.create().setData(payload1));
+			int status1 = response1.status();
+			String responseText1 = response1.text();
+
+			logger.logInfo("", "Status Code API1: " + status1);
+			logger.logInfo("", "Response Body API1: " + responseText1);
+
+			ObjectMapper mapper1 = new ObjectMapper();
+			JsonNode rootNode1 = mapper1.readTree(responseText1);
+
+			String referenceId = rootNode1.path("GlobalReferenceNo").asText();
+			String statusField = rootNode1.path("status").asText();
+			String panEncrypt = rootNode1.path("pan_encrypt").asText("");
+			String embossFileName = rootNode1.path("emboss_file_name").asText("");
+
+			StringBuilder panHtmlTable = new StringBuilder();
+			panHtmlTable.append("<table border='1' style='border-collapse:collapse;width:80%'>")
+					.append("<tr style='background-color:#f2f2f2'>")
+					.append("<th>Reference ID</th><th>Status</th><th>PAN Encrypt</th><th>Emboss File</th>")
+					.append("</tr>").append("<tr>").append("<td>").append(referenceId).append("</td>").append("<td>")
+					.append(statusField).append("</td>").append("<td>")
+					.append(panEncrypt.isEmpty() ? "N/A" : panEncrypt).append("</td>").append("<td>")
+					.append(embossFileName.isEmpty() ? "N/A" : embossFileName).append("</td>").append("</tr>")
+					.append("</table>");
+
+			if ("pan_generated".equalsIgnoreCase(statusField)) {
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"<b>PAN Validation PASSED</b><br/>" + panHtmlTable.toString());
+			} else if ("pan_not_generated".equalsIgnoreCase(statusField)) {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>PAN Validation FAILED - PAN not generated</b><br/>" + panHtmlTable.toString());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>PAN Validation FAILED - Reference not present in DB</b><br/>" + panHtmlTable.toString());
+			}
+
+			// Step 2: Emboss validation
+			request = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			String url = BASE_SERVICE_URL + "/sbisingleembossvalidator";
+			Map<String, Object> payload = new HashMap<>();
+			payload.put("cardType", SBI_SingleRequestPage.getCardType());
+			payload.put("json_data", data);
+			payload.put("emboss_file", outputpath);
+
+//	        Map<String, Object> payload = new HashMap<>();
+//	        payload.put("json_data", data);
+//	        payload.put("emboss_file", outputpath);
+
+			APIResponse response = request.post(url, RequestOptions.create().setData(payload));
+			int status = response.status();
+			String responseText = response.text();
+
+			logger.logInfo("", "Status Code API2: " + status);
+			logger.logInfo("", "Response Body API2: " + responseText);
+
+			ObjectMapper mapper = new ObjectMapper();
+			JsonNode rootNode = mapper.readTree(responseText);
+
+			String embossRefId = rootNode.path("GlobalReferenceNo").asText();
+			String sourceFile = rootNode.path("source_file").asText();
+			boolean recordMatch = rootNode.path("record_match").asBoolean();
+
+			// Build Emboss Record Comparison table
+			StringBuilder embossHtmlTable = new StringBuilder();
+			embossHtmlTable.append("<table border='1' style='border-collapse:collapse;width:90%'>")
+					.append("<tr style='background-color:#f2f2f2'>")
+					.append("<th>Field</th><th>Input Value</th><th>Parsed Value</th><th>Match</th>").append("</tr>");
+
+			JsonNode fieldValidations = rootNode.path("field_validations");
+			Iterator<String> fields = fieldValidations.fieldNames();
+			int totalFields = 0, matchedFields = 0, mismatchedFields = 0;
+
+			while (fields.hasNext()) {
+				String fieldName = fields.next();
+				JsonNode fieldNode = fieldValidations.path(fieldName);
+
+				String inputValue = fieldNode.path("input_value").asText();
+				String parsedValue = fieldNode.path("parsed_value").asText();
+				boolean match = fieldNode.path("match").asBoolean();
+
+				totalFields++;
+				if (match)
+					matchedFields++;
+				else
+					mismatchedFields++;
+
+				embossHtmlTable.append("<tr>").append("<td>").append(fieldName).append("</td>").append("<td>")
+						.append(inputValue).append("</td>").append("<td>").append(parsedValue).append("</td>")
+						.append("<td style='color:").append(match ? "green" : "red").append("'>")
+						.append(match ? "✔" : "✘").append("</td>").append("</tr>");
+			}
+			embossHtmlTable.append("</table>");
+
+			String summary = "<br/><b>Summary:</b> Total Fields: " + totalFields + ", Matches: " + matchedFields
+					+ ", Mismatches: " + mismatchedFields;
+
+			// Build Emboss File Format Details table (Main Fields)
+			StringBuilder embossDetailsHtml = new StringBuilder();
+			embossDetailsHtml.append("<table border='1' style='border-collapse:collapse;width:90%'>")
+					.append("<tr style='background-color:#f2f2f2'>")
+					.append("<th>Field Name</th><th>Width</th><th>Value</th>").append("</tr>");
+
+			for (JsonNode field : rootNode.path("emboss_record_details").path("main_fields")) {
+				embossDetailsHtml.append("<tr>").append("<td>").append(field.path("field_name").asText())
+						.append("</td>").append("<td>").append(field.path("width").asText()).append("</td>")
+						.append("<td>").append(field.path("value").asText()).append("</td>").append("</tr>");
+			}
+			embossDetailsHtml.append("</table>");
+
+			// ---- Track breakdowns ----
+			StringBuilder track1Html = buildBreakdownTable(
+					rootNode.path("emboss_record_details").path("track1_breakdown"));
+			StringBuilder track2Html = buildBreakdownTable(
+					rootNode.path("emboss_record_details").path("track2_breakdown"));
+			StringBuilder track2EquivHtml = buildBreakdownTable(
+					rootNode.path("emboss_record_details").path("track2_equiv_breakdown"));
+			StringBuilder track1DiscHtml = buildBreakdownTable(
+					rootNode.path("emboss_record_details").path("track1_discretionary_breakdown"));
+
+			if (recordMatch) {
+				ExtentManager.getExtentTest().log(Status.PASS,
+						"<b>Emboss Validation PASSED</b><br/>" + "Reference ID: " + embossRefId + "<br/>"
+								+ "Source File: " + sourceFile + "<br/><br/>" + embossHtmlTable.toString() + summary
+								+ "<br/><br/><b>Emboss File Format Details (All Fields & Separators)</b><br/>"
+								+ embossDetailsHtml.toString() + "<br/><br/><b>Track 1 Breakdown</b><br/>"
+								+ track1Html.toString() + "<br/><br/><b>Track 2 Breakdown</b><br/>"
+								+ track2Html.toString() + "<br/><br/><b>Track 2Equiv Breakdown</b><br/>"
+								+ track2EquivHtml.toString() + "<br/><br/><b>Track1 Discretionary Breakdown</b><br/>"
+								+ track1DiscHtml.toString());
+			} else {
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"<b>Emboss Validation FAILED</b><br/>" + "Reference ID: " + embossRefId + "<br/>"
+								+ "Source File: " + sourceFile + "<br/><br/>" + embossHtmlTable.toString() + summary
+								+ "<br/><br/><b>Emboss File Format Details (All Fields & Separators)</b><br/>"
+								+ embossDetailsHtml.toString() + "<br/><br/><b>Track 1 Breakdown</b><br/>"
+								+ track1Html.toString() + "<br/><br/><b>Track 2 Breakdown</b><br/>"
+								+ track2Html.toString() + "<br/><br/><b>Track 2Equiv Breakdown</b><br/>"
+								+ track2EquivHtml.toString() + "<br/><br/><b>Track1 Discretionary Breakdown</b><br/>"
+								+ track1DiscHtml.toString() + "<br/>Raw Response:<br/><pre>" + responseText + "</pre>");
+			}
+
+		} catch (PlaywrightException e) {
+			if (e.getMessage() != null && e.getMessage().contains("Request timed out")) {
+				logger.logError("", "Single Emboss Validation API timed out.");
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Single Emboss Validation API timed out after waiting for response.<br/>");
+			} else {
+				logger.logError("", "PlaywrightException occurred: " + e.getMessage());
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"PlaywrightException during Single Emboss Validation.<br/>Error: " + e.getMessage());
+				throw e;
+			}
+		} catch (Exception e) {
+			logger.logError("", "SBI Single Emboss FAILED. Exception: " + e.getClass().getName());
+			logger.logError("", "Message: " + e.getMessage());
+			ExtentManager.getExtentTest().log(Status.FAIL, "SBI Single Emboss validation FAILED.<br/>" + "Exception: "
+					+ e.getClass().getName() + "<br/>Message: " + e.getMessage());
+		} finally {
+			if (request != null)
+				request.dispose();
+			if (request1 != null)
+				request1.dispose();
+		}
+	}
+
+	/**
+	 * Helper to build a standard breakdown HTML table from a JsonNode array.
+	 * Returns a StringBuilder containing the complete table (or an empty table if
+	 * node is missing).
+	 */
+	private StringBuilder buildBreakdownTable(JsonNode breakdownArray) {
+		StringBuilder html = new StringBuilder();
+		html.append("<table border='1' style='border-collapse:collapse;width:90%'>")
+				.append("<tr style='background-color:#f2f2f2'>")
+				.append("<th>Sr.No</th><th>Field Name</th><th>Width</th><th>Value</th>").append("</tr>");
+
+		if (breakdownArray != null && breakdownArray.isArray()) {
+			for (JsonNode field : breakdownArray) {
+				html.append("<tr>").append("<td>").append(field.path("sr_no").asText("")).append("</td>").append("<td>")
+						.append(field.path("field_name").asText("")).append("</td>").append("<td>")
+						.append(field.path("width").asText("")).append("</td>").append("<td>")
+						.append(field.path("value").asText("")).append("</td>").append("</tr>");
+			}
+		}
+
+		html.append("</table>");
+		return html;
+	}
+
+	public void api_sbi_Single_CAF_file_generation_validator(String globalReferenceNo) {
+
+		logger.logInfo("", "api_sbi_Single_CAF_file_generation_validator invoked");
+
+		APIRequestContext requestPan = null;
+		APIRequestContext requestIso = null;
+		APIRequestContext requestDecrypt = null;
+
+		try (Playwright playwright = Playwright.create()) {
+
+			ObjectMapper mapper = new ObjectMapper();
+
+			// =========================================
+			// PAN VALIDATION
+			// =========================================
+
+			requestPan = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			Map<String, Object> panPayload = new HashMap<>();
+			panPayload.put("GlobalReferenceNo", globalReferenceNo);
+			System.out.println("hittign Pan ");
+			APIResponse panResponse = requestPan.post(BASE_SERVICE_URL + "/sbisinglepanvalidator",
+					RequestOptions.create().setData(panPayload));
+
+			JsonNode panNode = mapper.readTree(panResponse.text());
+
+			if ("pan_not_generated".equalsIgnoreCase(panNode.path("status").asText())) {
+
+				ExtentManager.getExtentTest().log(Status.FAIL, "PAN not generated for : " + globalReferenceNo);
+
+				return;
+			}
+
+			String encryptedPan = panNode.path("pan_encrypt").asText();
+
+//	        String encryptedPan = "fgVLKHzBJapE7UB1mJn9CEjmUq3bT3R2NMeMe9Jfjy/KpMRdQYGxLY3OOXg=";
+//	        
+//	        System.out.println("Encrypted PAN : " + encryptedPan);
+
+			// =========================================
+			// ISO MESSAGE FETCH
+			// =========================================
+
+			requestIso = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+
+			Map<String, Object> isoPayload = new HashMap<>();
+
+			isoPayload.put("pan_encrypt", encryptedPan);
+			System.out.println("hittign iso msg");
+			APIResponse isoResponse = requestIso.post(BASE_SERVICE_URL + "/sbisingleisomessageemboss",
+					RequestOptions.create().setData(isoPayload));
+
+			JsonNode isoRoot = mapper.readTree(isoResponse.text());
+
+			JsonNode dataNode = isoRoot.path("data");
+
+			String requestMessage = dataNode.path("REQUEST_MESSAGE").asText("NA");
+
+			String responseMessage = dataNode.path("RESPONSE_MESSAGE").asText("NA");
+
+			// =========================================
+			// DECRYPT REQUEST
+			// =========================================
+
+			requestDecrypt = playwright.request().newContext(new APIRequest.NewContextOptions().setTimeout(120000));
+			System.out.println("hittign iso Decrpt");
+			String decryptUrl = "http://a6207894b32a949f2a124b2a9cabbfc8-cd7e170a6d02d5c5.elb.ap-south-1.amazonaws.com/sbi/card-issuance/card/CafCommunicationController/cafCommunicationdecrypt";
+
+			String token = getToken1();
+
+			JsonNode decryptedRequest = null;
+			JsonNode decryptedResponse = null;
+
+			if (!"NA".equalsIgnoreCase(requestMessage)) {
+
+				ObjectNode obj = mapper.createObjectNode();
+
+				obj.put("data", requestMessage);
+
+				APIResponse decryptReqResp = requestDecrypt.post(decryptUrl,
+						RequestOptions.create().setHeader("Authorization", "Bearer" + token)
+								.setHeader("Content-Type", "application/json").setData(mapper.writeValueAsString(obj)));
+
+				if (decryptReqResp.status() == 200) {
+
+					decryptedRequest = mapper.readTree(decryptReqResp.text());
+				}
+			}
+
+			// =========================================
+			// DECRYPT RESPONSE
+			// =========================================
+
+			if (!"NA".equalsIgnoreCase(responseMessage)) {
+
+				ObjectNode obj = mapper.createObjectNode();
+
+				obj.put("data", responseMessage);
+
+				APIResponse decryptResp = requestDecrypt.post(decryptUrl,
+						RequestOptions.create().setHeader("Authorization", "Bearer" + token)
+								.setHeader("Content-Type", "application/json").setData(mapper.writeValueAsString(obj)));
+
+				if (decryptResp.status() == 200) {
+
+					decryptedResponse = mapper.readTree(decryptResp.text());
+				}
+			}
+
+			// =========================================
+			// HTML REPORT
+			// =========================================
+
+			List<Map<String, Object>> decryptedResults = new ArrayList<>();
+
+			Map<String, Object> rowData = new LinkedHashMap<>();
+
+			rowData.put("GlobalReferenceNo", globalReferenceNo);
+
+			rowData.put("ENCRYPTED_PAN", encryptedPan);
+
+			rowData.put("decryptedRequest", decryptedRequest);
+
+			rowData.put("decryptedResponse", decryptedResponse);
+
+			decryptedResults.add(rowData);
+
+			String cafHtmlTable = buildCafDecryptHtmlTable(decryptedResults);
+
+			ExtentManager.getExtentTest().log(Status.PASS, "<b>Single CAF Validation PASSED</b><br/>"
+					+ "GlobalReferenceNo : <b>" + globalReferenceNo + "</b><br/><br/>" + cafHtmlTable);
+
+		} catch (Exception e) {
+
+			logger.logError("", "Single CAF Validation Failed : " + e.getMessage());
+
+			ExtentManager.getExtentTest().log(Status.FAIL, "<b>Single CAF Validation FAILED</b><br/>" + e.getMessage());
+
+		} finally {
+
+			if (requestPan != null)
+				requestPan.dispose();
+
+			if (requestIso != null)
+				requestIso.dispose();
+
+			if (requestDecrypt != null)
+				requestDecrypt.dispose();
+		}
+	}
+
+}

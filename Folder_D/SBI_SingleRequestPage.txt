@@ -1,0 +1,1541 @@
+package com.fss.aut.sbi.pages;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+import com.aventstack.extentreports.Status;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fss.aut.ui.common.util.ExtentManager;
+import com.fss.aut.ui.common.util.Play_Actions;
+import com.fss.aut.ui.common.util.WebDriverUtil;
+import com.microsoft.playwright.Download;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.options.AriaRole;
+
+public class SBI_SingleRequestPage extends Play_Actions  {
+	private static Map<String, Object> data;
+	private static Map<String, Object> personalizeddata;
+	Map<String, String> embossfiles;
+	static String section;
+	Page page;
+	static String DOWNLOAD_DIR;
+	static String OUTPUT_DIR;
+
+	{ 	
+		init();
+	}
+	String cbsId;
+	String GlobalReferenceNo;
+	String referenceNumber;
+	String GlobalVars;
+	public void init() {
+		section = "singleRequest";
+		data = Play_Actions.readJson(System.getProperty("user.dir") + "/data/config_sbi_Single.json");
+		DOWNLOAD_DIR = System.getProperty("user.dir") + "/downloads";
+		OUTPUT_DIR = System.getProperty("user.dir") + "/output";
+	}
+	
+	private static String currentCardType;
+	public static void setCardType(String cardType) {
+	currentCardType = cardType;
+	System.out.println("my card type is  "+currentCardType);
+	}
+	
+	
+	public static String getCardType() {
+		return currentCardType;
+		}
+	
+	@SuppressWarnings("unchecked")
+	public static String getInput(String section, String key) {
+
+	    Map<String, Object> cardData =
+	            (Map<String, Object>) data.get(currentCardType);
+
+	    Object sectionObj = cardData.get(section);
+
+	    if (sectionObj instanceof List) {
+
+	        Map<String, Object> sectionMap =
+	                ((List<Map<String, Object>>) sectionObj).get(0);
+
+	        Object value = sectionMap.get(key);
+
+	        return value != null ? value.toString() : "";
+	    }
+
+	    return "";
+	}
+	
+	public void updateJsonFile(String accountNo,String cbsCustomerId,String globalReferenceNo) throws Exception {
+		ObjectMapper mapper = new ObjectMapper();
+
+	    String jsonPath =
+	            System.getProperty("user.dir")
+	            + "/data/config_sbi_Single.json";
+
+	    // Load JSON
+	    ObjectNode root =
+	            (ObjectNode) mapper.readTree(new File(jsonPath));
+
+	    // Get card node (mastercard / visa)
+	    ObjectNode cardNode =
+	            (ObjectNode) root.path(currentCardType);
+
+	    if (cardNode.isMissingNode()) {
+	        throw new RuntimeException(
+	                "Card type not found in JSON : "
+	                + currentCardType);
+	    }
+
+	    // Navigate to basicInformation[0]
+	    ObjectNode basicInfo =
+	            (ObjectNode) cardNode
+	                    .path("basicInformation")
+	                    .get(0);
+
+	    if (basicInfo == null) {
+	        throw new RuntimeException(
+	                "basicInformation[0] not found for card type : "
+	                + currentCardType);
+	    }
+
+	    // Update values
+	    if (accountNo != null) {
+	        basicInfo.put("account_no", accountNo);
+	    }
+
+	    if (cbsCustomerId != null) {
+	        basicInfo.put("CBSCustomerId", cbsCustomerId);
+	    }
+
+	    if (globalReferenceNo != null) {
+	        basicInfo.put("GlobalReferenceNo", globalReferenceNo);
+	    }
+
+	    // Save file
+	    mapper.writerWithDefaultPrettyPrinter()
+	          .writeValue(new File(jsonPath), root);
+
+	    System.out.println(
+	            "Updated JSON for card type : "
+	            + currentCardType);
+	}
+//	public void updateJsonFile(String accountNo, String cbsCustomerId, String globalReferenceNo) throws Exception {
+//	    ObjectMapper mapper = new ObjectMapper();
+//
+//	    // Use the same path defined in init()
+//	    String jsonPath = System.getProperty("user.dir") + "\\data\\config_sbi_Single.json";
+//
+//	    // Load existing JSON file
+//	    ObjectNode root = (ObjectNode) mapper.readTree(new File(jsonPath));
+//
+//	    // Navigate to basicInformation[0]
+//	    ObjectNode basicInfo = (ObjectNode) root.withArray("basicInformation").get(0);
+//
+//	    // Update values
+//	    if (accountNo != null) basicInfo.put("account_no", accountNo);
+//	    if (cbsCustomerId != null) basicInfo.put("CBSCustomerId", cbsCustomerId);
+//	    if (globalReferenceNo != null) basicInfo.put("GlobalReferenceNo", globalReferenceNo);
+//
+//	    // Write back to file
+//	    mapper.writerWithDefaultPrettyPrinter().writeValue(new File(jsonPath), root);
+//	}
+
+	
+//	public static String getInput(String section, String key) {
+//	    Object sectionObj = data.get(section);
+//	    if (sectionObj instanceof java.util.List) {
+//	        Map<String, Object> sectionMap = ((java.util.List<Map<String, Object>>) sectionObj).get(0);
+//	        Object value = sectionMap.get(key);
+//	        return value != null ? value.toString() : null;
+//	    }
+//	    return null;
+//	}
+
+	
+
+	public void initbrowser() {
+		// WebDriverUtil.initDriver(getInputValue("browser"));
+		page = WebDriverUtil.getPage();
+	}
+
+	public void opentourl() {
+		openurl(getInputValues("url"), "Single Request Page");
+	}
+	public static String getInputValues(String key) {
+		Object value = data.get(key);
+		return value != null ? value.toString() : null;
+	}
+	
+
+	public static String getInputValue(String section, String key) {
+	    Map<String, Object> sectionData = ((java.util.List<Map<String, Object>>) data.get(section)).get(0);
+	    Object value = sectionData.get(key);
+	    return value != null ? value.toString() : null;
+	}
+
+	public static String getInputValue(String key) {
+		System.out.println(data);
+		Object value = data.get(key);
+		return value != null ? value.toString() : null;
+	}
+	public SBI_SingleRequestPage clickCardIssuance() {
+		sleep(3000);
+		clickBase(page.getByText("Card issuance"), "Click Card issuance");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickpanandEmbossgenerationSingle() {
+		sleep(500);
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("PAN and emboss generation")),
+				"Click PAN & Emboss generation ");
+		return this;
+	}
+	public SBI_SingleRequestPage clickPanSingle() {
+		sleep(2000);
+		clickBase(page.getByText("Single", new Page.GetByTextOptions().setExact(true)), "Click Single");
+		return this;
+	}
+	public SBI_SingleRequestPage enterCustomerIdSingle(String customerID) {
+		sleep(2000);
+		clickBase(page.getByText("Customer id"), "Click Customer ID");
+		enterTextBase(page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Customer id")),
+				customerID, "enter Customer ID");
+		return this;
+	}
+	public SBI_SingleRequestPage clickPanSearchSingle() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search").setExact(true)),
+				"Click Search");
+		return this;
+	}
+
+	public SBI_SingleRequestPage clickEmbossVendorSingle() {
+		sleep(2000);
+		clickBase(page.locator("div")
+				.filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Emboss company name$"))).nth(3),
+				"Click Emboss Vendor Company");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickEmbossVendorValueSingle() {
+		sleep(2000);
+		String[] vendorlist = getInputValue("vendor_company").split(",");
+		for (String vendor : vendorlist) {
+			String vendorTrimmed = vendor.trim();
+			if (page.getByText(vendorTrimmed).isVisible()) {
+				clickBase(page.getByText(vendorTrimmed), "Click Emboss Vendor Company Value " + vendorTrimmed);
+				return this;
+			}
+		}
+
+		// clickBase(page.getByText("MCT"), "Click Emboss Vendor Company Value");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickCustomerIDCheckboxSingle() {
+		clickBase(page.getByRole(AriaRole.CELL).first(), "Click Customer ID check box");
+		return this;
+	}
+
+	public SBI_SingleRequestPage clickGeneratePANandEmbossSingle() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Generate")), "Click Generate");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage verifyPANGenerationSuccessSingle() {
+	    try {
+	        page.waitForFunction(
+	            "() => document.body.innerText.includes('Card generated successfully.') || " +
+	            "document.body.innerText.includes('Process started and is running in the background.')",
+	            null,
+	            new Page.WaitForFunctionOptions().setTimeout(35000)
+	        );
+
+	        if (page.getByText("Card generated successfully.").isVisible()) {
+	            verifySuccess(
+	                page.getByText("Card generated successfully."),
+	                "Card generated successfully.",
+	                "verify Pan and Emboss Generation"
+	            );
+	        } else {
+	            verifySuccess(
+	                page.getByText("Process started and is running in the background."),
+	                "Process started and is running in the background.",
+	                "verify Pan and Emboss Generation"
+	            );
+	        }
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+
+	    return this;
+	}
+	
+	
+	
+	public SBI_SingleRequestPage inputcustomerIdPanandEmbossGeneration() {
+			logger.logInfo("", "Genrating Card for customer  =" + cbsId);
+				clickPanSingle().enterCustomerIdSingle(cbsId).clickPanSearchSingle()
+						.clickCustomerIDCheckboxSingle().clickGeneratePANandEmbossSingle()
+						.verifyPANGenerationSuccessSingle();
+
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickCustomerOnboarding() {
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Customer onboarding")),
+				"Click Customer onboarding");
+		return this;
+	}
+	public SBI_SingleRequestPage clickAddbtn() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Add")),
+				"Click Add Single Request");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage selectManualEntryType() {
+		clickBase(page.getByRole(AriaRole.RADIO, new Page.GetByRoleOptions().setName("Manual entry")),
+				"Click Manual entry Type");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickContinuebtn() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue")),
+				"Click on Continue Button");
+		return this;
+	}
+
+
+
+	private static final String PREFIX = "000000"; // fixed 6 zeroes
+	private static final int TOTAL_LENGTH = 17;
+	private static final Random random = new Random();
+
+	// Base method to generate CBS Customer ID
+	public static String generateCbsCustomerId() {
+	    int randomLength = TOTAL_LENGTH - PREFIX.length(); // 11 digits
+	    StringBuilder sb = new StringBuilder(PREFIX);
+
+	    // 7th digit: must be 1–9 (not 0)
+	    int firstDigit = random.nextInt(9) + 1; // gives 1–9
+	    sb.append(firstDigit);
+
+	    // Remaining 10 digits: can be 0–9
+	    for (int i = 1; i < randomLength; i++) {
+	        int digit = random.nextInt(10); // 0–9
+	        sb.append(digit);
+	    }
+
+	    return sb.toString();
+	}
+
+
+	    public SBI_SingleRequestPage clickCBSCustomerid() {
+	        clickBase(page.getByText("CBS customer id"),
+	                "Click on CBS Customer id field");
+	        return this;
+	    }
+
+//	    public SBI_SingleRequestPage inputCBSCustomerid() throws InterruptedException {
+//	        // Instead of JSON getInput, use auto-generated CBS ID
+//	        String generatedId = generateCbsCustomerId();
+//
+//	        enterTextBase(
+//	            page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("CBS customer id")),
+//	            generatedId,
+//	            "Enter CBS Customer Id"
+//	        );
+//
+//	        logger.logInfo("", "Auto-generated CBS ID entered: " + generatedId);
+//
+//	        Thread.sleep(12000);
+//	        return this;
+//	    }
+	    
+	    
+	    public SBI_SingleRequestPage inputCBSCustomerid() throws Exception {
+
+	        // 1. Generate CBS ID
+	        String generatedId = generateCbsCustomerId();
+
+	        // 2. Enter into UI
+	        enterTextBase(
+	            page.getByRole(
+	                AriaRole.SPINBUTTON,
+	                new Page.GetByRoleOptions().setName("CBS customer id")
+	            ),
+	            generatedId,
+	            "Enter CBS Customer Id"
+	        );
+	        logger.logInfo("", "Auto-generated CBS ID entered: " + generatedId);
+
+	        // 3. Update JSON for current card type (mastercard/visa)
+	        updateJsonFile(
+	            null,           // accountNo
+	            generatedId,    // cbsCustomerId
+	            null            // globalReferenceNo
+	        );
+	        Thread.sleep(3000);
+	        return this;
+	    }
+//	
+//	    public SBI_SingleRequestPage inputCBSCustomerid() throws InterruptedException, IOException {
+//	        // 1. Generate CBS ID
+//	        String generatedId = generateCbsCustomerId();
+//
+//	        // 2. Enter into UI
+//	        enterTextBase(
+//	            page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("CBS customer id")),
+//	            generatedId,
+//	            "Enter CBS Customer Id"
+//	        );
+//
+//	        logger.logInfo("", "Auto-generated CBS ID entered: " + generatedId);
+//
+//	        // 3. Update JSON structure directly
+//	        ObjectMapper mapper = new ObjectMapper();
+//	        File file = new File(System.getProperty("user.dir") + "\\data\\config_sbi_Single.json");
+//
+//	        // Read existing JSON
+//	        JsonNode root = mapper.readTree(file);
+//
+//	        // Navigate to basicInformation[0]
+//	        ((ObjectNode) root.path("basicInformation").get(0))
+//	            .put("CBSCustomerId", generatedId);
+//
+//	        // Write back to file
+//	        mapper.writerWithDefaultPrettyPrinter().writeValue(file, root);
+//
+//	        Thread.sleep(12000);
+//	        return this;
+//	    }
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	public SBI_SingleRequestPage clickProgramDropdwon(){
+		clickBase( page.locator(".mat-mdc-select-arrow > svg").first(),
+				"Click Programm dropdown");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickSearchProgramfield() throws InterruptedException{
+		Thread.sleep(2000);
+		clickBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search Program name")),
+				"Click Search Program field");
+		return this;
+		
+		
+		
+		
+	}
+	
+	public SBI_SingleRequestPage inputProgramName(){
+		 enterTextBase(
+				 page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search Program name")),
+				 getInput("basicInformation","Program_name"),
+			
+			        "Enter Programm Name"
+			    );
+		 return this;
+	}
+	
+	//Added code for visa---------------
+	
+	public static String getProgramName(int index) {
+	    Object sectionObj = data.get("basicInformation");
+	    if (sectionObj instanceof java.util.List) {
+	        Map<String, Object> sectionMap = ((List<Map<String, Object>>) sectionObj).get(index);
+	        if (index == 0) {
+	        	System.out.println(sectionMap.get("Program_name1").toString());
+	            return sectionMap.get("Program_name1").toString();
+	        } else {
+	        	System.out.println(sectionMap.get("Program_name2").toString());
+	            return sectionMap.get("Program_name2").toString();
+	        }
+	    }
+	    return null;
+	}
+
+	
+	public SBI_SingleRequestPage inputProgramNames(int index) {
+		System.out.println("Pringitng the  "+index);
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search Program name")),
+	        getProgramName(index),
+	        "Enter Program Name"
+	    );
+	    System.out.println("Pringitng the  "+getProgramName(index));
+	    return this;
+	}
+
+	//Added code above for visa---------------
+	
+	
+	
+	public SBI_SingleRequestPage selectProgramNameFromlist(){
+		 clickBase(page.locator("//span[@class='mdc-list-item__primary-text' and contains(text(),'"+getInput("basicInformation","Program_name")+"')]"),
+	              "select Program Name From list");
+	    return this;
+		
+		
+	}
+	
+	public SBI_SingleRequestPage clickAccountNodropdown() {
+	    clickBase(page.locator("(//mat-select[@role='combobox'])[2]"),
+	              "Click Account No dropdown");
+	    return this;
+	}
+	public SBI_SingleRequestPage selectNumberOfAccount(){
+		clickBase(page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName( getInput("basicInformation","numberOf_Account"))),
+				"Select No of the Account to be linked");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickAccountNofield() {
+	    clickBase(page.locator("(//input[@maxlength='17' and @type='text'])[1]"),
+	              "Click Account No field");
+	    return this;
+	}
+
+	
+//	public SBI_SingleRequestPage inputAccountNo() throws InterruptedException {
+//	    // Using XPath locator for Account No input field
+//		  String generatedId = generateCbsCustomerId();
+//	    enterTextBase(
+//	        page.locator("(//input[@maxlength='17' and @type='text'])[1]"),
+//	        generatedId,
+//	        "Enter Account No"
+//	    );
+//	    Thread.sleep(6000);
+////	    enterTextBase(
+////		        page.locator("(//input[@maxlength='17' and @type='text'])[1]"),
+////		        generatedId,
+////		        "Enter Account No"
+////		    );
+////		    Thread.sleep(6000);
+//	    return this;
+//	}
+
+	
+	
+	public SBI_SingleRequestPage inputAccountNo() throws InterruptedException, IOException {
+
+	    // 1. Generate Account No
+	    String generatedAccountNo = generateCbsCustomerId();
+
+	    // 2. Enter into UI
+	    enterTextBase(
+	        page.locator("(//input[@maxlength='17' and @type='text'])[1]"),
+	        generatedAccountNo,
+	        "Enter Account No"
+	    );
+
+	    logger.logInfo("", "Auto-generated Account No entered: " + generatedAccountNo);
+
+	    // 3. Update JSON directly
+	    ObjectMapper mapper = new ObjectMapper();
+	    File file = new File(System.getProperty("user.dir") + "/data/config_sbi_Single.json");
+
+	    // Read existing JSON
+	    JsonNode root = mapper.readTree(file);
+
+	    // Navigate to mastercard/visa -> basicInformation[0]
+	    ((ObjectNode) root
+	            .path(currentCardType)
+	            .path("basicInformation")
+	            .get(0))
+	        .put("account_no", generatedAccountNo);
+
+	    // Write back to file
+	    mapper.writerWithDefaultPrettyPrinter().writeValue(file, root);
+
+	    Thread.sleep(6000);
+
+	    return this;
+	}
+	
+	
+	public SBI_SingleRequestPage clickContinueBasicdetailsbtn(){
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue")),
+				"Click on Continue button");
+		return this;
+	}
+	  
+	
+	
+	public SBI_SingleRequestPage clickCustomerFirstName(){
+		clickBase(page.getByText("Customer first name"),
+				"Click Customer First Name field");
+		return this;
+	}
+	
+	
+	public SBI_SingleRequestPage enterCustomerFirstName(){
+		
+		enterTextBase(
+				page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Customer first name")),
+				getInput("customerDetails","customerFirst_Name"),
+		        "Enter Customer First Name"
+		    );
+		return this;
+	}
+	
+	
+	
+	public SBI_SingleRequestPage clickCustomerMiddleName(){
+		clickBase(page.getByText("Customer middle name ("),
+				"Click Customer Middle Name field");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage enterCustomerMiddleName(){
+
+		
+		enterTextBase(
+				page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Customer middle name (")),
+				getInput("customerDetails","customerMiddle_Name"),
+		        "Enter Customer Middle Name"
+		    );
+		return this;
+	}
+	
+	
+	public SBI_SingleRequestPage clickCustomerLastName(){
+		clickBase(page.getByText("Customer last name (Optional)"),
+				"Click Last Name field");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage enterCustomerLastName(){
+		
+		 enterTextBase(
+				 page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Customer last name (Optional)")),
+				 getInput("customerDetails","customerLast_Name"),
+			        "Enter Customer Last Name"
+			    );
+		return this;
+	}
+	
+	
+	
+	public SBI_SingleRequestPage clickMobileNo(){
+		clickBase(page.getByText("Mobile number (Optional)"),
+				"Click Mobile No field");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage enterMobileNo(){
+		 enterTextBase(
+				 page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Mobile number (Optional)")),
+				 getInput("customerDetails","mobile_No"),
+			        "Enter Mobile No"
+			    );
+		return this;
+	} 
+	
+	
+	public SBI_SingleRequestPage clickEmailid(){
+		clickBase(page.getByText("Email (Optional)"),
+				"Click Email id field");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage enterEmailid() throws InterruptedException{
+		  enterTextBase(
+				  page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Email (Optional)")),
+				  getInput("customerDetails","email_Id"),
+			        "Enter Email id"
+			    );
+		  Thread.sleep(4000);
+		return this;
+		
+	} 
+	
+	
+public SBI_SingleRequestPage clickHomeBranchField() throws InterruptedException{
+	Thread.sleep(2000);
+
+	
+	page.locator("//span[contains(text(),'Home branch code')]/parent::mat-label/parent::label/following-sibling::mat-select").click(new Locator.ClickOptions().setForce(true));
+	return this;
+}
+	
+	public SBI_SingleRequestPage clicSearchHomeBranch() throws InterruptedException{
+		Thread.sleep(5000);
+		page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search home branch code")).click(new Locator.ClickOptions().setForce(true));
+		return this;
+	}
+	
+//	public SBI_SingleRequestPage clicSearchHomeBranch2() throws InterruptedException{
+//	Thread.sleep(4000);
+//	page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search home branch code")).click(new Locator.ClickOptions().setForce(true));
+//	return this;
+//}
+//
+	public SBI_SingleRequestPage enterHomeBranch() throws InterruptedException{
+	Thread.sleep(5000);
+	System.out.println(getInput("customerDetails","home_branch"));
+		  enterTextBase(
+				  page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search home branch code")),
+				  getInput("customerDetails","home_branch"),
+			        "Enter Home branch"
+			    );
+		
+		return this;
+		
+	} 
+//	
+	public SBI_SingleRequestPage selectHomeBranch() throws InterruptedException {
+		Thread.sleep(7000);
+	    clickBase(
+	        page.locator(
+	            "//span[@class='mdc-list-item__primary-text' and contains(text(),'" 
+	            + getInput("customerDetails", "home_branch") 
+	            + "')]"
+	        ),
+	        "Select Home Branch"
+	    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickidentityProoftype() throws InterruptedException{
+		Thread.sleep(5000);
+		clickBase(page.locator("//span[contains(text(),'Identity proof type (Optional)')]/parent::mat-label/parent::label/following-sibling::mat-select"),
+				"Click identity Proof type");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage selectidentityProoftype(){
+		clickBase(page.getByText(getInput("customerDetails","identityproof_type")),
+				"Select identity proof");
+		System.out.println(getInput("customerDetails","identityproof_type"));
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickidentityProofid(){
+		clickBase(page.getByText("Identity proof ID (Optional)"),
+				"click identity proof id");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage enteridentityProofid(){
+		 enterTextBase(
+				 page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Identity proof ID (Optional)")),
+				 getInput("customerDetails","identityproof_ID"),
+			        "Enter Identity Proof id"
+			    );
+		return this;
+	} 
+	
+	public SBI_SingleRequestPage clickPanStatus(){
+		clickBase(page.locator("//span[contains(text(),'PAN status (Optional)')]/parent::mat-label/parent::label/following-sibling::mat-select"),
+				"Click Pan Status");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage selectPanStatus(){
+		clickBase(page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(getInput("customerDetails","pan_status"))),
+				"select Pan Status");
+		return this;
+	}
+
+	public SBI_SingleRequestPage clickPanAadharLinkedStatus(){
+		clickBase(page.locator("//span[contains(text(),'PAN Aadhar linkage status (Optional)')]/parent::mat-label/parent::label/following-sibling::mat-select"),
+				"Click Pan aadhar linked status");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage selectPanAadharLinkedStatus(){
+		System.out.println(getInput("customerDetails", "pan_aadharlinkagestatus"));
+		clickBase(page.locator("//span[@class='mdc-list-item__primary-text' and contains(text(),'"+getInput("customerDetails", "pan_aadharlinkagestatus") 
+        + "')]"),"Select Pan Aadhar Linked Status");
+		return this;
+	}
+	
+	
+	public SBI_SingleRequestPage clickCustomerprivilege(){
+		clickBase(page.locator("//span[contains(text(),'Customer privilege (Optional)')]/parent::mat-label/parent::label/following-sibling::mat-select"),
+				"Click  Customer privilege field");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickSearchCustomerprivilege(){
+		clickBase(page.locator("//input[@placeholder='Search customer privilege']"),
+				"Click  Search Customer privilege field");
+		return this;
+	}
+	
+	
+	public SBI_SingleRequestPage enterCustomerprivilege(){
+		System.out.println("enterCustomerprivilege");
+		 enterTextBase(
+				 page.locator("//input[@placeholder='Search customer privilege']"),
+				 getInput("customerDetails","customer_privilege"),
+			        "Enter Customer privilege"
+			    );
+		return this;
+	} 
+	
+	
+	public SBI_SingleRequestPage selectCustomerprivilege(){
+		System.out.println("selectCustomerprivilege");
+		clickBase(page.locator("//span[@class='mdc-list-item__primary-text' and contains(text(),'"+getInput("customerDetails", "customer_privilege") 
+        + "')]"),"Select Customer privilege");
+		return this;
+	}
+	
+	
+	
+	public SBI_SingleRequestPage clickCustomercategory(){
+		System.out.println("clickCustomercategory");
+		clickBase(page.locator("//span[contains(text(),'Customer category')]/parent::mat-label/parent::label/following-sibling::mat-select"),
+				"Click Customer category Field");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage selectCustomercategory(){
+		System.out.println("selectCustomercategory");
+		clickBase(page.locator("//span[@class='mdc-list-item__primary-text' and contains(text(),'"+getInput("customerDetails", "Customer_category") 
+        + "')]"),"Select Customer category");
+		
+		return this;
+		
+	}
+	
+	public SBI_SingleRequestPage clickContinuebtnCustomerdetails() throws InterruptedException{
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue")),
+				"select Pan Status");
+		Thread.sleep(3000);
+		System.out.println("clickContinuebtnCustomerdetails");
+		return this;
+	}
+	
+	public SBI_SingleRequestPage clickEmbossName() {
+	    
+	    page.locator("//mat-label[contains(.,'Emboss name')]/ancestor::label/following-sibling::input")
+	        .click(new Locator.ClickOptions().setForce(true));
+	    
+	    sleep(2000);
+	    System.out.println("clickEmbossName");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterEmbossName(){
+	    enterTextBase(
+	    		page.locator("//mat-label[contains(.,'Emboss name')]/ancestor::label/following-sibling::input"),
+	        getInput("cardInformation","emboss_name"),
+	        "Enter Emboss Name"
+	    );
+		System.out.println("enterEmbossName");
+	    return this;
+	}
+	
+	//span[contains(text(),'Emboss vendor code')]/parent::mat-label
+
+	//span[@class='mdc-list-item__primary-text' and contains(text(),'MCT')]
+
+	
+	public SBI_SingleRequestPage clickEmbossVendorCode(){
+	    clickBase(page.locator("//span[contains(text(),'Emboss vendor code')]/parent::mat-label/parent::label/parent::div"),"Click vendor code field");              
+	    return this;
+	}
+	
+	public SBI_SingleRequestPage selectEmbossVendorCode(){
+		System.out.println(getInput("cardInformation","emboss_vendor"));
+	    clickBase(page.locator("//span[@class='mdc-list-item__primary-text' and contains(text(),'"+getInput("cardInformation","emboss_vendor")+"')]"),"Select vendor code field");              
+	    return this;
+	}
+
+
+	public SBI_SingleRequestPage clickContinueCardInfo(){
+	    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue")),
+	              "Click Continue after Card Info");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickEnterCode(){
+	    clickBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Enter code (Optional)")),
+	              "Click Enter Code field");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterProductCode(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Enter code (Optional)")),
+	        getInput("accountInformation","product_code"),
+	        "Enter Product Code"
+	    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickAccountTypeDropdown(){
+	    clickBase(page.getByText("Select account type"), "Click Account Type dropdown");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterAccountTypeSearch(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search here")),
+	        getInput("accountInformation","account_type"),
+	        "Enter Account Type in search"
+	    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage selectAccountType(){
+	    clickBase(page.getByText(getInput("accountInformation","account_type")),
+	              "Select Account Type from list");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickAccountStatusDropdown(){
+	    clickBase(page.getByText("Select (Optional)"), "Click Account Status dropdown");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterAccountStatusSearch(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search here")),
+	        getInput("accountInformation","account_status"),
+	        "Enter Account Status in search"
+	    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage selectAccountStatus(){
+		
+		 
+	    clickBase(page.getByRole(AriaRole.OPTION, new Page.GetByRoleOptions().setName(getInput("accountInformation","account_status")).setExact(true)),
+	              "Select Account Status from list");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickContinueAccountInfo(){
+	    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue")),
+	              "Click Continue after Account Info");
+	    return this;
+	}
+
+	
+	public SBI_SingleRequestPage clickResidenceAddressLine1(){
+	    clickBase(page.getByText("Residence address line 1"), "Click Residence Address Line 1");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterResidenceAddressLine1(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Residence address line 1")),
+	        getInput("communicationInformation","residence_address_line1"),
+	        "Enter Residence Address Line 1"
+	    );
+	    return this;
+	}
+	
+	public SBI_SingleRequestPage clickResidenceAddressLine2(){
+	    clickBase(page.getByText("Residential address line"),
+	              "Click Residence Address Line 2");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterResidenceAddressLine2(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Residential address line")),
+	        getInput("communicationInformation","residence_address_line2"),
+	        "Enter Residence Address Line 2"
+	    );
+	    return this;
+	}
+	public SBI_SingleRequestPage clickResidenceAddressLine3(){
+	    clickBase(page.getByText("Residence address line 3 ("),
+	              "Click Residence Address Line 3");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterResidenceAddressLine3(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Residence address line 3 (")),
+	        getInput("communicationInformation","residence_address_line3"),
+	        "Enter Residence Address Line 3"
+	    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage selectResidenceCountry(){
+	    clickBase(page.locator("//span[contains(text(),'Residence country name')]/parent::mat-label/parent::label/following-sibling::mat-select"), "Click Residence Country dropdown");
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search here")),
+	        getInput("communicationInformation","residence_country"),
+	        "Enter Residence Country in search"
+	    );
+	    clickBase(page.getByText(getInput("communicationInformation","residence_country"), 
+	              new Page.GetByTextOptions().setExact(true)),
+	              "Select Residence Country");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage selectResidenceState(){
+	    clickBase(page.locator("//span[contains(text(),'Residence state name')]/parent::mat-label/parent::label/following-sibling::mat-select/parent::div"), "Click Residence State dropdown");
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search here")),
+	        getInput("communicationInformation","residence_state"),
+	        "Enter Residence State in search"
+	    );
+	    clickBase(page.getByText(getInput("communicationInformation","residence_state")),
+	              "Select Residence State");
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickResidenceCity(){
+	    clickBase(page.getByText("Residence city name"),
+	              "Click Residence City field");
+	    return this;
+	}
+	
+	public SBI_SingleRequestPage enterResidenceCity(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Residence city name")),
+	        getInput("communicationInformation","residence_city_name"),
+	        "Enter Residence City"
+	    );
+	    return this;
+	}
+	public SBI_SingleRequestPage clickResidencePostalCode(){
+    
+	    page.locator("//span[contains(text(),'Residence postal code')]").click();
+	    return this;
+	}
+
+	public SBI_SingleRequestPage enterResidencePostalCode(){
+		   enterTextBase(
+				   page.locator("//span[contains(text(),'Residence postal code')]"),
+				   getInput("communicationInformation","residence_postal_code"),
+			        "Enter Residence Postal Code"
+			    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickResidenceContactNo1(){
+	    clickBase(page.getByText("Residence contact number 1 ("),
+	              "Click Residence Contact No 1 field");
+	    return this;
+	}
+	
+	public SBI_SingleRequestPage enterResidenceContactNo1(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Residence contact number 1 (")),
+	        getInput("communicationInformation","residence_contact_no1"),
+	        "Enter Residence Contact No 1"
+	    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickResidenceContactNo2(){
+	    clickBase(page.getByText("Residence contact number 2("),
+	              "Click Residence Contact No 2 field");
+	    return this;
+	}
+	
+	public SBI_SingleRequestPage enterResidenceContactNo2(){
+	    enterTextBase(
+	        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Residence contact number 2(")),
+	        getInput("communicationInformation","residence_contact_no2"),
+	        "Enter Residence Contact No 2"
+	    );
+	    return this;
+	}
+
+	public SBI_SingleRequestPage clickSendForApproval() throws InterruptedException{
+	    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Send for approval")),
+	              "Click Send for Approval");
+	    Thread.sleep(10000);
+	    return this;
+	}	
+	
+	public SBI_SingleRequestPage fetchReferenceid() throws InterruptedException, IOException {
+
+	    // 1. Fetch Global Reference No from UI
+	    GlobalReferenceNo = page.locator("(//table/tbody/tr/td/div/mat-label)[1]").textContent();
+
+	    System.out.println("Global Reference No: " + GlobalReferenceNo);
+	    logger.logInfo("", "Fetched Global Reference No: " + GlobalReferenceNo);
+
+	    // 2. Update JSON directly
+	    ObjectMapper mapper = new ObjectMapper();
+	    File file = new File(System.getProperty("user.dir") + "/data/config_sbi_Single.json");
+
+	    // Read existing JSON
+	    JsonNode root = mapper.readTree(file);
+
+	    // Navigate to mastercard/visa -> basicInformation[0]
+	    ((ObjectNode) root
+	            .path(currentCardType)
+	            .path("basicInformation")
+	            .get(0))
+	        .put("GlobalReferenceNo", GlobalReferenceNo);
+
+	    // Write back to file
+	    mapper.writerWithDefaultPrettyPrinter().writeValue(file, root);
+
+	    Thread.sleep(3000);
+
+	    return this;
+	}
+	
+	
+	public SBI_SingleRequestPage clickSearchbar(){
+		System.out.println("clickSearchbar");
+	    clickBase(page.locator("//input[@placeholder='Search file']"),
+	              "Click Search Bar");
+	    return this;
+	}
+	
+	public SBI_SingleRequestPage enterReferenceid() throws InterruptedException{
+		System.out.println("enterReferenceid");
+	    enterTextBase(
+	        page.locator("//input[@placeholder='Search file']"),
+	        GlobalReferenceNo,   // ✅ Use global variable instead of JSON
+	        "Enter Reference ID"
+	      
+	    );
+	    //Thread.sleep(6000);
+	    return this;
+	}
+	public SBI_SingleRequestPage clickSearchbtn() throws InterruptedException{
+		System.out.println("clickSearchbtn");
+		
+		page.keyboard().press("Tab");
+		sleep(1000);
+		page.keyboard().press("Tab");
+		sleep(1000);
+		page.keyboard().press("Tab");
+    	sleep(2000);
+    	page.keyboard().press("Enter");
+    	sleep(2000);
+	   page.locator("//button[.//span[contains(text(),'Search')]]").click(new Locator.ClickOptions().setForce(true));
+	             
+	    Thread.sleep(2000);
+	    return this;
+	}
+	
+	
+	public SBI_SingleRequestPage clickreferenceid(){
+		System.out.println("clickreferenceid");
+	    clickBase(page.locator("//mat-label[contains(text(),'"+GlobalReferenceNo+"')]"),
+	              "Click Reference id");
+	    sleep(2000);
+	    return this;
+	}
+	
+	
+	public SBI_SingleRequestPage Approve(){
+		System.out.println("Click on Approve button");
+	    sleep(2000);
+		page.locator("(//mat-icon[@data-mat-icon-name='close-eye-icon'])[4]").click();
+		sleep(2000);
+		  cbsId =	page.locator("//span[contains(text(),'CBS Customer ID')]/parent::mat-label/parent::div/parent::cl-label/parent::cl-layout-renderer//following-sibling::cl-layout-renderer[1]/cl-row/div/cl-layout-renderer/cl-label/div/mat-label/span").textContent();
+		  System.out.println(cbsId);
+		  clickBase(page.locator("//span[@class='ng-star-inserted' and contains(text(),'Approve')]"),
+	              "Click on Approve button");
+		  
+		
+		  
+			sleep(2000);
+		  clickBase(page.locator("//span[contains(text(),'Confirm')]"),"click confirm btn");
+			sleep(2000);
+	    return this;
+	}
+	
+	
+	public SBI_SingleRequestPage validate_SingleCustomer() {
+	    sleep(5000);
+	    callSingleCustomerValidator(cbsId);
+	    return this;
+	}
+	
+	public SBI_SingleRequestPage validate_PanGenerationSingle() {
+		sleep(10000);
+		callSBISinglePanValidatorAPI(GlobalReferenceNo);
+		return this;
+	}
+
+public SBI_SingleRequestPage validate_SingleEmbossFileGeneration() {
+    sleep(10000);    
+    
+    String result = callSBISingleEmbossValidatorAPI(GlobalReferenceNo);
+    logger.logInfo("", "Emboss file validation result: " + result);
+    return this;
+}
+
+
+
+public SBI_SingleRequestPage clickFilesSingle() {
+	sleep(3000);
+	clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Files")), "Click Files");
+	return this;
+}
+
+public SBI_SingleRequestPage clickTodaysDateSingle() {
+	sleep(1000);
+	ZoneId istZone = ZoneId.of("Asia/Kolkata");
+	ZonedDateTime istDateTime = ZonedDateTime.now(istZone);
+	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+	String todayInIST = istDateTime.format(formatter);
+	logger.logInfo("", todayInIST);
+	clickBase(page.getByText(todayInIST), "Click Date Folder =" + todayInIST);
+	return this;
+}
+
+protected static void traverseAllPagesAndDownloadSingle(Page page, Pattern embossZipPattern) {
+    try {
+        while (true) {
+            page.waitForSelector("//table//tr[contains(@class,'mat-mdc-row')]");
+
+            Locator rows = page.locator("//table//tr[contains(@class,'mat-mdc-row')]");
+            int rowCount = rows.count();
+
+            for (int i = 0; i < rowCount; i++) {
+                Locator row = rows.nth(i);
+                String fileName = row.locator("xpath=.//td[contains(@class,'mat-column-name')]//mat-label")
+                        .innerText().trim();
+
+                if (embossZipPattern.matcher(fileName).matches()) {
+                    System.out.println("⬇ Downloading: " + fileName);
+                    Locator downloadButton = row
+                            .locator("xpath=.//td[contains(@class,'mat-column-action')]//button");
+
+                    Download download = page.waitForDownload(downloadButton::click);
+                    download.saveAs(Paths.get(DOWNLOAD_DIR, fileName));
+                    ExtentManager.getExtentTest().log(Status.PASS,
+                            "Emboss File download successful<br/>" +
+                            "File: <b>" + fileName + "</b><br/>" +
+                            "Location: <b>" + DOWNLOAD_DIR + "</b>");
+                }
+            }
+
+            // Check if next page arrow is active
+            Locator nextArrow = page.locator("//mat-icon[@data-mat-icon-name='chevron-right']"
+                    + "/ancestor::div[contains(@class,'arrow') and contains(@class,'active')]");
+
+            if (nextArrow.count() == 0) {
+                ExtentManager.getExtentTest().log(Status.PASS,
+                        "All pages traversed. No more active next page arrow.");
+                break;
+            }
+
+            ExtentManager.getExtentTest().log(Status.PASS,
+                    "Current page completed, navigating to next page...");
+            nextArrow.first().click();
+            page.waitForTimeout(2000);
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+        ExtentManager.getExtentTest().log(Status.FAIL, "Emboss File download failed<br/>" + e.getMessage());
+    }
+}
+private static void unzipSingle(Path zipFile, Path outputDir) throws Exception {
+	try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile.toFile()))) {
+		ZipEntry entry;
+		while ((entry = zis.getNextEntry()) != null) {
+			if (!entry.getName().endsWith(".txt")) {
+				continue;
+			}
+			Path targetFile = outputDir.resolve(Paths.get(entry.getName()).getFileName());
+			try (OutputStream os = Files.newOutputStream(targetFile)) {
+				zis.transferTo(os);
+			}
+		}
+	}
+}
+protected static void extractAndOrganizeSingle(String todayReadable) throws Exception {
+	Path outputFolder = Paths.get(OUTPUT_DIR, "emboss-" + todayReadable);
+	Files.createDirectories(outputFolder);
+
+	try (Stream<Path> files = Files.list(Paths.get(DOWNLOAD_DIR))) {
+		files.filter(p -> p.toString().endsWith(".zip")).forEach(zip -> {
+			try {
+				unzipSingle(zip, outputFolder);
+			} catch (Exception e) {
+				e.printStackTrace();
+				ExtentManager.getExtentTest().log(Status.FAIL,
+						"Emboss File Extract & oraganise failed : <br\\>" + e.getMessage());
+			}
+		});
+	} catch (Exception e) {
+		e.printStackTrace();
+		ExtentManager.getExtentTest().log(Status.FAIL,
+				"Emboss File Extract & oraganise failed : <br\\>" + e.getMessage());
+	}
+
+}
+
+
+
+public static void cleanDirectorySingle(String dirPath) {
+	Path directory = Paths.get(dirPath);
+
+	if (!Files.exists(directory)) {
+		System.out.println("Directory does not exist: " + dirPath);
+		return;
+	}
+
+	try (Stream<Path> paths = Files.walk(directory)) {
+		paths.filter(Files::isRegularFile).forEach(path -> {
+			try {
+				Files.deleteIfExists(path);
+				System.out.println("Deleted file: " + path);
+			} catch (IOException e) {
+				System.err.println("Failed to delete: " + path);
+			}
+		});
+	} catch (IOException e) {
+		System.err.println("Error cleaning directory: " + dirPath);
+	}
+}
+
+public SBI_SingleRequestPage setupDirectories_and_Download_ExtractEmbossFilesSingle() {
+
+	init();
+	try {
+		Files.createDirectories(Paths.get(DOWNLOAD_DIR));
+		Files.createDirectories(Paths.get(OUTPUT_DIR));
+		ExtentManager.getExtentTest().log(Status.PASS,
+				"Directories suceessfully created download directtory & output directory: <b>" + DOWNLOAD_DIR + "  "
+						+ OUTPUT_DIR + "<\\b>");
+		LocalDate today = LocalDate.now();
+		String todayCompact = today.format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+		String todayReadable = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		Pattern embossZipPattern = Pattern.compile("^EMB_.*" + todayCompact + ".*\\.zip$");
+		traverseAllPagesAndDownloadSingle(page, embossZipPattern);
+		extractAndOrganizeSingle(todayReadable);
+		cleanDirectorySingle(DOWNLOAD_DIR);
+		// cleanDirectory(DOWNLOAD_DIR);
+	} catch (Exception e) {
+		// TODO Auto-generated catch block
+		e.printStackTrace();
+	}
+
+	return this;
+}
+
+private String getLatestEmbossFileName(String folderPath) {
+    File folder = new File(folderPath);
+
+    //  Debug log: list all files in the folder
+    System.out.println("Files present in " + folderPath + ": " 
+        + Arrays.toString(folder.list()));
+
+    //  Apply filter
+    File[] files = folder.listFiles((dir, name) -> 
+        name.startsWith("EMBSBI") && name.toLowerCase().endsWith(".txt"));
+
+    if (files == null || files.length == 0) {
+        throw new RuntimeException("No emboss files found in folder: " + folderPath);
+    }
+
+    Arrays.sort(files, Comparator.comparingLong(File::lastModified).reversed());
+    return files[0].getName(); // latest file
+}
+
+public SBI_SingleRequestPage parse_validate_compare_Single_EmbossFile() {
+    // Wait for emboss file generation
+    sleep(30000);
+
+    // Build today’s folder path (same as bulk)
+    LocalDate today = LocalDate.now();
+    String todayReadable = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+    String folder = OUTPUT_DIR + "/emboss-" + todayReadable + "/";
+    System.out.println("Folder path ===" + folder);
+
+
+    // Call the single request validator API
+    callSBI_SingleEmbossFile_parse_compare_validatorAPI(
+            data,   // JSON object already parsed in init()
+            folder + getLatestEmbossFileName(folder) // emboss file auto-picked
+        );
+
+    System.out.println("I read the json input file");
+
+    return this;
+}
+
+
+
+// CAF method
+public SBI_SingleRequestPage clickSchedulerMenu() {
+	sleep(2000);
+    clickBase(page.locator("div").filter(new Locator.FilterOptions().setHasText("Scheduler")).nth(3), 
+              "Click Scheduler Menu");
+    return this;
+}
+
+public SBI_SingleRequestPage clickJobSchedulerLink() {
+    clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Job scheduler and alerts")), 
+              "Click Job Scheduler and Alerts Link");
+    return this;
+}
+
+public SBI_SingleRequestPage clickSearchBox() {
+    clickBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+              "Click Search Box");
+    return this;
+}
+
+public SBI_SingleRequestPage enterSearchTerm() {
+    enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                 "caf", "Enter Search Term");
+    page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+    return this;
+}
+
+public SBI_SingleRequestPage enterSearchTerm_customeronboarding() {
+    enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                 "CUSTOMER ONBOARD FILE PROCESS", "Enter Search Term");
+    page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+    return this;
+}
+public SBI_SingleRequestPage enterSearchTermNpcardGeneration() {
+    enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                 "NPcards generation", "Enter Search Term");
+    page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+    return this;
+}
+public SBI_SingleRequestPage enterSearchTermNpEmbossGeneration() {
+    enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                 "NP Emboss generation", "Enter Search Term");
+    page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+    return this;
+}
+public SBI_SingleRequestPage clickSearchButton() {
+	page.keyboard().press("Tab");
+	sleep(5000);
+    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search")), 
+              "Click Search Button");
+    sleep(2000);
+    return this;
+}
+
+// CAF Addition Methods
+public SBI_SingleRequestPage clickCAFAddition() {
+    clickBase(page.getByText("CAF Addition").first(), "Click CAF Addition");
+    return this;
+}
+public SBI_SingleRequestPage clickCustomerOnboardingScheduler() {
+    clickBase(page.getByText("CUSTOMER ONBOARD FILE PROCESS").first(), "Click CUSTOMER ONBOARD FILE PROCESS");
+    return this;
+}
+public SBI_SingleRequestPage click_NPcards_generation() {
+	
+    clickBase(page.getByText("NPcards generation").first(), "Click NPcards generation");
+    return this;
+}
+public SBI_SingleRequestPage clickApproveButton() {
+    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Approve")), 
+              "Click Approve Button");
+    return this;
+}
+
+public SBI_SingleRequestPage clickConfirmButton() {
+    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Confirm")), 
+              "Click Confirm Button");
+    return this;
+}
+
+public SBI_SingleRequestPage verifyApprovalSuccessMessage() {
+    verifySuccess(page.getByText("Schedular name \"CAF Addition\" is approved sucessfully"), 
+                  "Schedular name \"CAF Addition\" is approved sucessfully", 
+                  "Verify Approval Success Message");
+    return this;
+}
+public SBI_SingleRequestPage verifyApprovalSuccessMessageCO() {
+    verifySuccess(page.getByText("Schedular name \"CUSTOMER ONBOARD FILE PROCESS\" is approved sucessfully"), 
+                  "Schedular name \"CUSTOMER ONBOARD FILE PROCESS\" is approved sucessfully", 
+                  "Verify Approval Success Message");
+    return this;
+}
+
+public SBI_SingleRequestPage clickEditButton() {
+    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit")), 
+              "Click Edit Button");
+    return this;
+}
+public SBI_SingleRequestPage clickStartTime() {
+    clickBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Start time")), 
+              "Click Start Time");
+    return this;
+}
+public SBI_SingleRequestPage fillStartTime() {
+    Page currentPage = WebDriverUtil.getPage();
+    Locator startTimeBox = currentPage.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Start time"));
+    startTimeBox.fill(calculateFutureTime(1));
+    return this;
+}
+private String calculateFutureTime(int minutesToAdd) {
+    ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Kolkata"));
+    ZonedDateTime futureTime = now.plusMinutes(minutesToAdd);
+    return futureTime.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+}
+
+public SBI_SingleRequestPage clickContinueButton() {
+    clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue")), 
+              "Click Continue Button");
+    sleep(2000);
+    return this;
+}
+
+public SBI_SingleRequestPage verifySchedulerNameMessage() {
+    verifySuccess(page.getByText("The scheduler name \"CAF"), 
+                  "The scheduler name \"CAF", 
+                  "Verify Scheduler Name Message");
+    return this;
+}
+
+
+public SBI_SingleRequestPage validate_CAF_GenerationSingle(){
+	try {
+		//String GlobalReferenceNo ="20260915075157";
+		api_sbi_Single_CAF_file_generation_validator(GlobalReferenceNo);
+	}catch (Exception e) {
+		// TODO Auto-generated catch block
+		e.printStackTrace();
+	}
+	return this;
+}
+}
