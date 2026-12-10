@@ -1,0 +1,1340 @@
+package com.fss.aut.sbi.pages;
+
+import com.microsoft.playwright.*;
+
+
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+
+import com.microsoft.playwright.*;
+import java.nio.file.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.io.*;
+import java.util.stream.Stream;
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+import com.microsoft.playwright.options.*;
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+
+import com.aventstack.extentreports.Status;
+import com.fss.aut.ui.common.util.ExtentManager;
+import com.fss.aut.ui.common.util.Play_Actions;
+import com.fss.aut.ui.common.util.WebDriverUtil;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+public class SBI_BulkRequestPage extends Play_Actions {
+	private static Map<String, Object> data;
+	private static Map<String, Object> personalizeddata;
+	Map<String, String> embossfiles;
+	static String section;
+	Page page;
+	static String DOWNLOAD_DIR;
+	static String OUTPUT_DIR;
+
+	{
+		init();
+	}
+
+	public void init() {
+		section = "bulk_request";
+		data = Play_Actions.readJson(System.getProperty("user.dir") + "\\data\\config_sbi_bulk.json");
+		DOWNLOAD_DIR = System.getProperty("user.dir") + "\\downloads";
+		OUTPUT_DIR = System.getProperty("user.dir") + "\\output";
+	}
+
+	public void initbrowser() {
+		// WebDriverUtil.initDriver(getInputValue("browser"));
+		page = WebDriverUtil.getPage();
+	}
+
+	public void opentourl() {
+		openurl(getInputValue("url"), "Bulk Request Page");
+	}
+
+	public SBI_BulkRequestPage clickFiles() {
+		sleep(3000);
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Files")), "Click Files");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickTodaysDate() {
+		sleep(1000);
+		ZoneId istZone = ZoneId.of("Asia/Kolkata");
+		ZonedDateTime istDateTime = ZonedDateTime.now(istZone);
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+		String todayInIST = istDateTime.format(formatter);
+		logger.logInfo("", todayInIST);
+		clickBase(page.getByText(todayInIST), "Click Date Folder =" + todayInIST);
+		return this;
+	}
+
+	public SBI_BulkRequestPage setupDirectories_and_Download_ExtractEmbossFiles() {
+
+		init();
+		try {
+			Files.createDirectories(Paths.get(DOWNLOAD_DIR));
+			Files.createDirectories(Paths.get(OUTPUT_DIR));
+			ExtentManager.getExtentTest().log(Status.PASS,
+					"Directories suceessfully created download directtory & output directory: <b>" + DOWNLOAD_DIR + "  "
+							+ OUTPUT_DIR + "<\\b>");
+			LocalDate today = LocalDate.now();
+			String todayCompact = today.format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+			String todayReadable = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+			Pattern embossZipPattern = Pattern.compile("^EMB_.*" + todayCompact + ".*\\.zip$");
+			traverseAllPagesAndDownload(page, embossZipPattern);
+			extractAndOrganize(todayReadable);
+			cleanDirectory(DOWNLOAD_DIR);
+			// cleanDirectory(DOWNLOAD_DIR);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		return this;
+	}
+	
+	public SBI_BulkRequestPage setupDirectories_and_Download_ExtractEmbossFiles_NP_Cards() {
+
+		init();
+		try {
+			Files.createDirectories(Paths.get(DOWNLOAD_DIR));
+			Files.createDirectories(Paths.get(OUTPUT_DIR));
+			ExtentManager.getExtentTest().log(Status.PASS,
+					"Directories suceessfully created download directtory & output directory: <b>" + DOWNLOAD_DIR + "  "
+							+ OUTPUT_DIR + "<\\b>");
+			LocalDate today = LocalDate.now();
+			String todayCompact = today.format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+			String todayReadable = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+			Pattern embossZipPattern = Pattern.compile("^EMB_.*" +  ".*\\.zip$");
+			traverseAllPagesAndDownload(page, embossZipPattern);
+			extractAndOrganize(todayReadable);
+			cleanDirectory(DOWNLOAD_DIR);
+			// cleanDirectory(DOWNLOAD_DIR);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		return this;
+	}
+
+	public SBI_BulkRequestPage setupDirectories_and_Download_Validation_Report() {
+
+		init();
+		try {
+			Files.createDirectories(Paths.get(DOWNLOAD_DIR));
+			Files.createDirectories(Paths.get(OUTPUT_DIR));
+			ExtentManager.getExtentTest().log(Status.PASS,
+					"Directories suceessfully created download directtory & output directory: <b>" + DOWNLOAD_DIR + "  "
+							+ OUTPUT_DIR + "<\b>");
+			LocalDate today = LocalDate.now();
+			String todayCompact = today.format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+			String todayReadable = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+			// If filename format is: EMB_<anything>_21072026_<anything>.zip
+			Pattern embossZipPattern = Pattern.compile("^EMB_.*" + todayCompact + ".*\\.zip$");
+			downloadFirstRowFile(page, DOWNLOAD_DIR);
+			// cleanDirectory(DOWNLOAD_DIR);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickCardIssuance() {
+		sleep(3000);
+		clickBase(page.getByText("Card issuance"), "Click Card issuance");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickpanandEmbossgeneration() {
+		sleep(500);
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("PAN and emboss generation")),
+				"Click PAN & Emboss generation ");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickPanSingle() {
+		sleep(2000);
+		clickBase(page.getByText("Single", new Page.GetByTextOptions().setExact(true)), "Click Single");
+		return this;
+	}
+
+	public SBI_BulkRequestPage enterCustomerId(String customerID) {
+		sleep(2000);
+		clickBase(page.getByText("Customer id"), "Click Customer ID");
+		enterTextBase(page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName("Customer id")),
+				customerID, "enter Customer ID");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickPanSearch() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search").setExact(true)),
+				"Click Search");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickEmbossVendor() {
+		sleep(2000);
+		clickBase(page.locator("div")
+				.filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Emboss company name$"))).nth(3),
+				"Click Emboss Vendor Company");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickEmbossVendorValue() {
+		sleep(2000);
+		String[] vendorlist = getInputValue("vendor_company").split(",");
+		for (String vendor : vendorlist) {
+			String vendorTrimmed = vendor.trim();
+			if (page.getByText(vendorTrimmed).isVisible()) {
+				clickBase(page.getByText(vendorTrimmed), "Click Emboss Vendor Company Value " + vendorTrimmed);
+				return this;
+			}
+		}
+
+		// clickBase(page.getByText("MCT"), "Click Emboss Vendor Company Value");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickCustomerIDCheckbox() {
+		clickBase(page.getByRole(AriaRole.CELL).first(), "Click Customer ID check box");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickGeneratePANandEmboss() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Generate")), "Click Generate");
+		return this;
+	}
+
+	public SBI_BulkRequestPage verifyPANGenerationSuccess() {
+	    try {
+	        page.waitForFunction(
+	            "() => document.body.innerText.includes('Card generated successfully.') || " +
+	            "document.body.innerText.includes('Process started and is running in the background.')",
+	            null,
+	            new Page.WaitForFunctionOptions().setTimeout(35000)
+	        );
+
+	        if (page.getByText("Card generated successfully.").isVisible()) {
+	            verifySuccess(
+	                page.getByText("Card generated successfully."),
+	                "Card generated successfully.",
+	                "verify Pan and Emboss Generation"
+	            );
+	        } else {
+	            verifySuccess(
+	                page.getByText("Process started and is running in the background."),
+	                "Process started and is running in the background.",
+	                "verify Pan and Emboss Generation"
+	            );
+	        }
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	    }
+
+	    return this;
+	}
+
+	public SBI_BulkRequestPage customerIdwisePanandEmbossGeneration() {
+		String input_file = getInputValue("file_path");
+		List<String> customerIds = readInputFile(input_file);
+
+		if (customerIds != null) {
+			logger.logInfo("", "Onboarded customers count =" + customerIds.size());
+			for (String customerId : customerIds) {
+				logger.logInfo("", "Genrating Card for customer  =" + customerId);
+				clickPanSingle().enterCustomerId(customerId).clickPanSearch().clickEmbossVendor()
+						.clickEmbossVendorValue().clickCustomerIDCheckbox().clickGeneratePANandEmboss()
+						.verifyPANGenerationSuccess();
+
+			}
+		}
+
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickBatch() {
+		sleep(500);
+		clickBase(
+				page.locator("cl-card").filter(new Locator.FilterOptions().setHasText("BatchGenerate card and emboss"))
+						.locator("[id=\"properties?.id\"]"),
+				"Click batch");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickEntrollmentChannel() {
+		sleep(500);
+		clickBase(page.locator("div")
+				.filter(new Locator.FilterOptions().setHasText(Pattern.compile("^Enrollement channel ID$"))).nth(2),
+				"Click Enrollment Channel");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickCBSChannel() {
+		sleep(500);
+		clickBase(page.getByText("CBS"), "Click CBS Channel");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickGeneratepan() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Generate")), "Click Generate");
+		return this;
+	}
+
+	public SBI_BulkRequestPage generate_PersonalisedCards() {
+		callSBICardGeneratorAPI(getInputValue("card_type"), Integer.parseInt(getInputValue("card_count")));
+		sleep(500);
+		return this;
+	}
+	public SBI_BulkRequestPage generate_nonPersonalisedCards() {
+		callSBICardGeneratorAPI(getInputValue("np_card_type"), Integer.parseInt(getInputValue("np_card_count")));
+		sleep(500);
+		return this;
+	}
+	public SBI_BulkRequestPage generate_PersonalisedCards_validation() {
+		callSBICardGeneratorvalidationAPI(getInputValue("card_type"));
+		sleep(500);
+		return this;
+	}
+
+	public SBI_BulkRequestPage validate_onboardedfiles() {
+		sleep(10000);
+		callSBICardValidatorAPI(getInputValue("file_path"));
+		return this;
+	}
+	public SBI_BulkRequestPage validate_onboardedfiles_np_welcomekit_cards() {
+		callSBICardValidator_np_cards(getInputValue("file_path"));
+		return this;
+	}
+	public SBI_BulkRequestPage validate_PanGeneration() {
+		sleep(10000);
+		callSBIPanValidatorAPI(getInputValue("file_path"));
+		return this;
+	}
+	public SBI_BulkRequestPage validate_PanGenerations_np_welcomekit_cards() {
+		//sleep(10000);
+		callSBIPanValidator_np_cards(getInputValue("file_path"));
+		return this;
+	}
+	public SBI_BulkRequestPage customeronboarding_via_api() {
+		try {
+		callCustomerOnboardingUploadAPI( System.getProperty("user.dir")+"\\"+getInputValue("file_path"));
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+		return this;
+	}
+	public SBI_BulkRequestPage validate_QCCheckReport() {
+		sleep(5000);
+		callSBIQCCheckValidatorAPI(DOWNLOAD_DIR + "\\" + getInputValue("file_path").replace(".txt", "_All.csv"));
+		return this;
+	}
+
+	public List<String> validate_Emboss_FileGeneration() {
+		sleep(10000);
+		List<String> embossFileNames = new ArrayList<>();
+		embossFileNames = callSBIEmbossValidatorAPI2(getInputValue("file_path"));
+		logger.logInfo("", "Emboss file names retrieved & stored");
+		return embossFileNames;
+	}
+	public List<String> validate_Emboss_FileGeneration_np_welcomekit_cards() {
+		List<String> embossFileNames = new ArrayList<>();
+		embossFileNames = callSBIEmbossValidator_np_cards(getInputValue("file_path"));
+		logger.logInfo("", "Emboss file names retrieved & stored");
+		return embossFileNames;
+	}
+	public SBI_BulkRequestPage parse_validate_compare_Generated_EmbossFiles() {
+
+		sleep(30000);
+		// List<String> embossFileNames = new ArrayList<>(embossfiles_raw.values());
+		LocalDate today = LocalDate.now();
+		String todayCompact = today.format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+		String todayReadable = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		String folder = OUTPUT_DIR + "\\emboss-" + todayReadable + "\\";
+		System.out.println("Folder path ===" + folder);
+		callSBI_EmbossFile_parse_compare_validatorAPI(getInputValue("file_path"), folder);
+
+		/*
+		 * List<String> embossFileNames = new ArrayList<>();
+		 * embossFileNames.add("EMBSBINCMCTVDC01N14042026006.txt");
+		 * embossFileNames.add("EMBSBINCMCTVDC01N14042026007.txt");
+		 * callSBI_EmbossFile_parse_compare_validatorAPI("CB110326_DI_PER.066635.txt",
+		 * "emboss\\", embossFileNames);
+		 */
+		return this;
+	}
+	public SBI_BulkRequestPage parse_validate_compare_Generated_EmbossFiles_Npcards() {
+
+		sleep(30000);
+		// List<String> embossFileNames = new ArrayList<>(embossfiles_raw.values());
+		LocalDate today = LocalDate.now();
+		String todayCompact = today.format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+		String todayReadable = today.format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
+		String folder = OUTPUT_DIR + "\\emboss-" + todayReadable + "\\";
+		System.out.println("Folder path ===" + folder);
+		validateSbiEmbossFileComparison_NPCards(getInputValue("file_path"), folder);
+
+		/*
+		 * List<String> embossFileNames = new ArrayList<>();
+		 * embossFileNames.add("EMBSBINCMCTVDC01N14042026006.txt");
+		 * embossFileNames.add("EMBSBINCMCTVDC01N14042026007.txt");
+		 * callSBI_EmbossFile_parse_compare_validatorAPI("CB110326_DI_PER.066635.txt",
+		 * "emboss\\", embossFileNames);
+		 */
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickCustomerOnboarding() {
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Customer onboarding")),
+				"Click Customer onboarding");
+		return this;
+	}
+	public SBI_BulkRequestPage clickStockrequest() {
+		clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Stock request")),
+				"Click Stock request");
+		return this;
+	}
+	public SBI_BulkRequestPage clickNPCards() {
+		sleep(5000);
+		clickBase(page.locator("div").filter(new Locator.FilterOptions().setHasText("Non personalized cards")).nth(3), "Click Non personalized cards");
+		return this;
+	}
+	
+	public SBI_BulkRequestPage clickBulkRequest() {
+		clickBase(page.getByText("Bulk request"), "Click Bulk request");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickUploadButton() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Upload")),
+				"Click Upload button");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickUploadNewFile() {
+		sleep(1000);
+		clickBase(page.getByText("Upload new file from local"), "Click Upload new file from local");
+		return this;
+	}
+	public SBI_BulkRequestPage clickUploadNewFileNPcards() {
+		sleep(1000);
+		clickBase(page.getByText("New file upload"), "Click New file upload");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickBrowseFile() {
+		sleep(1000);
+		clickBase(page.getByText("Browse file"), "Click Browse file");
+	
+		return this;
+	}
+	public SBI_BulkRequestPage clickBrowseFileupload() {
+		sleep(1000);
+		FileChooser fileChooser = page.waitForFileChooser(() -> {
+			page.getByText("Browse file").click();
+		});
+
+		fileChooser.setFiles(Paths.get( System.getProperty("user.dir")+"\\"+getInputValue("file_path")));
+		sleep(3000);
+		return this;
+	}
+	public SBI_BulkRequestPage uploadFile() {
+		// page.locator("body").setInputFiles(Paths.get(getInputValue("file_path")));
+		String projectPath = System.getProperty("user.dir");
+		String relativePath = getInputValue("file_path");
+		String fullPath = Paths.get(projectPath, relativePath).toAbsolutePath().toString();
+
+		
+		selectUploadFileBase(fullPath, "Upload file");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickSendForApproval() {
+		sleep(2000);
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Send for approval")),
+				"Click Send for approval");
+		return this;
+	}
+	public SBI_BulkRequestPage verifyFileAndCounts() {
+
+	    int maxRetries = 10;
+	    String fileName = getInputValue("file_path").replace(".txt", "");
+
+	    try {
+	        // --- Initial check: success count visible immediately? ---
+	        Locator successCount = page.locator("td.cdk-column-successRecordCount mat-label");
+
+	        page.waitForLoadState(LoadState.NETWORKIDLE);
+	        successCount.waitFor(new Locator.WaitForOptions()
+	                .setTimeout(25000)
+	                .setState(WaitForSelectorState.VISIBLE));
+
+	        if (successCount.isVisible()) {
+	            System.out.println("Success count visible on first load — no retry needed.");
+	            verifySuccessCount();
+	            verifyFailureCount();
+	            clickCloseButton();
+	            return this;
+	        }
+
+	    } catch (TimeoutError e) {
+	        System.out.println("Success count not visible. File still processing. Entering poll mode...");
+	    }
+
+	    clickCloseButton();
+
+	    // --- Retry loop: wait for file to appear in grid ---
+	    for (int attempt = 1; attempt <= maxRetries; attempt++) {
+	        try {
+	            System.out.println("Retry attempt " + attempt + " of " + maxRetries + " — waiting 30 seconds...");
+	            sleep(30000);
+
+	            // Navigate back and search
+	            clickBase(page.getByText("Single request"), "click single");
+	            clickBase(page.getByText("Bulk request"), "click bulk");
+	            clickSearchBox();
+	            enterTextBase(
+	                    page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")),
+	                    fileName,
+	                    "SearchBox enter file name"
+	            );
+	            clickSearchButton();
+	            page.waitForLoadState(LoadState.NETWORKIDLE);
+
+	            // Check if file name is visible in the grid
+	            Locator fileNameLocator = page.getByText(fileName);
+
+	            try {
+	                fileNameLocator.waitFor(new Locator.WaitForOptions()
+	                        .setTimeout(15000)
+	                        .setState(WaitForSelectorState.VISIBLE));
+
+	                if (fileNameLocator.isVisible()) {
+	                    System.out.println("File found on attempt " + attempt + ". Verifying counts...");
+	                    verifySuccessCount_datagrid();
+	                    verifyFailureCount_data_grid();
+	                    return this;
+	                }
+
+	            } catch (TimeoutError te) {
+	                System.out.println("File not visible on attempt " + attempt);
+	            }
+
+	            if (attempt == maxRetries) {
+	                System.out.println("File not found after " + maxRetries + " retries.");
+	                logger.logInfo("", "verifyFileAndCounts: File not found after " + maxRetries + " retries");
+	            }
+
+	        } catch (Exception e) {
+	            System.out.println("Error on retry attempt " + attempt + ": " + e.getMessage());
+	            logger.logInfo("", "verifyFileAndCounts retry error: " + e.getMessage());
+	        }
+	    }
+
+	    return this;
+	}
+	
+	public SBI_BulkRequestPage verifyFileAndCountsNPCards() {
+
+	    int maxRetries = 10;
+	    String fileName = getInputValue("file_path").replace(".txt", "");
+
+	    try {
+	        // --- Initial check: success count visible immediately? ---
+	    	Locator successCount = page.locator("td.cdk-column-successRecordCount mat-label");
+
+	        page.waitForLoadState(LoadState.NETWORKIDLE);
+	        successCount.waitFor(new Locator.WaitForOptions()
+	                .setTimeout(25000)
+	                .setState(WaitForSelectorState.VISIBLE));
+
+	        if (successCount.isVisible()) {
+	            System.out.println("Success count visible on first load — no retry needed.");
+	            verifySuccessCount_datagrid();
+	            verifyFailureCount_data_grid();
+	            clickCloseButton();
+	            return this;
+	        }
+
+	    } catch (TimeoutError e) {
+	        System.out.println("Success count not visible. File still processing. Entering poll mode...");
+	    }
+
+	    clickCloseButton();
+
+	    // --- Retry loop: wait for file to appear in grid ---
+	    for (int attempt = 1; attempt <= maxRetries; attempt++) {
+	        try {
+	            System.out.println("Retry attempt " + attempt + " of " + maxRetries + " — waiting 30 seconds...");
+	            sleep(30000);
+
+	            // Navigate back and search
+	            clickBase(page.getByText("Single request"), "click single");
+	            clickBase(page.getByText("Bulk request"), "click bulk");
+	            clickSearchBox();
+	            enterTextBase(
+	                    page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")),
+	                    fileName,
+	                    "SearchBox enter file name"
+	            );
+	            //page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");
+	            clickSearchButton();
+	            page.waitForLoadState(LoadState.NETWORKIDLE);
+
+	            // Check if file name is visible in the grid
+	            Locator fileNameLocator = page.getByText(fileName);
+
+	            try {
+	                fileNameLocator.waitFor(new Locator.WaitForOptions()
+	                        .setTimeout(15000)
+	                        .setState(WaitForSelectorState.VISIBLE));
+
+	                if (fileNameLocator.isVisible()) {
+	                    System.out.println("File found on attempt " + attempt + ". Verifying counts...");
+	                    verifySuccessCount_datagrid();
+	    	            verifyFailureCount_data_grid();
+	                    return this;
+	                }
+
+	            } catch (TimeoutError te) {
+	                System.out.println("File not visible on attempt " + attempt);
+	            }
+
+	            if (attempt == maxRetries) {
+	                System.out.println("File not found after " + maxRetries + " retries.");
+	                logger.logInfo("", "verifyFileAndCounts: File not found after " + maxRetries + " retries");
+	            }
+
+	        } catch (Exception e) {
+	            System.out.println("Error on retry attempt " + attempt + ": " + e.getMessage());
+	            logger.logInfo("", "verifyFileAndCounts retry error: " + e.getMessage());
+	        }
+	    }
+
+	    return this;
+	}
+	
+	public SBI_BulkRequestPage verifyFileAndCountsNPCards_witherror() {
+	    int maxRetries = 10;
+	    String fileName = getInputValue("file_path").replace(".txt", "");
+
+	    // Locators
+	    Locator successCount = page.locator("td.cdk-column-successRecordCount mat-label");
+	    Locator errorMsg = page.locator("span.ng-star-inserted:has-text('Some error occured')");
+	    Locator stockRequestMenu = page.locator("cl-bread-crumb").getByText("Stock request");
+	    Locator processinginbackground= page.getByText("File is processing in background. Please check the status after sometime.");
+	    try {
+	        System.out.println("Waiting 60 seconds for either Success or Error state...");
+	        
+	        // Wait for either the success count OR the error message to appear
+	        // We use a custom poll or a race condition check
+	        page.waitForCondition(() -> successCount.isVisible() || errorMsg.isVisible() || processinginbackground.isVisible(), 
+	            new Page.WaitForConditionOptions().setTimeout(60000) );
+
+	        if (errorMsg.isVisible()) {
+	            System.out.println("Error detected. Navigating via Stock Request menu...");
+	            sleep(5000);
+	            clickBase(stockRequestMenu, "Click Stock Request Menu");
+	            clickBase(page.getByText("Bulk request"), "click bulk");
+	            // After clicking Bulk Request, we proceed to the search logic below
+	        } else if (successCount.isVisible()) {
+	            System.out.println("Success count visible immediately.");
+	            verifySuccessCount_datagrid();
+	            verifyFailureCount_data_grid();
+	            clickCloseButton();
+	            return this;
+	        }
+	        else if (processinginbackground.isVisible()){
+	        	   clickCloseButton();
+	        }
+	    } catch (TimeoutError e) {
+	        System.out.println("Neither success nor error visible within 60s. Entering poll mode...");
+	        clickCloseButton();
+	    }
+
+	    // --- Retry loop: search functionality remains the same ---
+	    for (int attempt = 1; attempt <= maxRetries; attempt++) {
+	        try {
+	            System.out.println("Retry attempt " + attempt + " — waiting 30 seconds...");
+	            sleep(30000);
+
+	            // If we didn't come from the Error branch, we might need to toggle tabs to refresh
+	            clickBase(page.getByText("Single request"), "click single");
+	            clickBase(page.getByText("Bulk request"), "click bulk");
+	            
+	            clickSearchBox();
+	            enterTextBase(
+	                page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")),
+	                fileName,
+	                "SearchBox enter file name"
+	            );
+	            clickSearchButton();
+	            page.waitForLoadState(LoadState.NETWORKIDLE);
+
+	            Locator fileNameLocator = page.getByText(fileName);
+	            fileNameLocator.waitFor(new Locator.WaitForOptions().setTimeout(30000).setState(WaitForSelectorState.VISIBLE));
+
+	            if (fileNameLocator.isVisible()) {
+	                System.out.println("File found. Verifying counts...");
+	                verifySuccessCount_datagrid();
+	                verifyFailureCount_data_grid();
+	                return this;
+	            }
+	        } catch (Exception e) {
+	            System.out.println("Error on retry attempt " + attempt + ": " + e.getMessage());
+	        }
+	    }
+	    return this;
+	}
+	
+	
+	public SBI_BulkRequestPage clickUploadedFile() {
+		clickBase(page.locator("#cdk-drop-list-4").getByText(getInputValue("file_name")), "Click uploaded file");
+		return this;
+	}
+
+	public SBI_BulkRequestPage pressF15() {
+		page.locator("#cdk-drop-list-4").getByText(getInputValue("file_name")).press("F15");
+		return this;
+	}
+
+	public SBI_BulkRequestPage verifySuccessCount() {
+		Locator successCount = page.locator("td.cdk-column-successRecordCount mat-label");
+		verifyRecordCount(successCount, "Success record count", "Success record count post upload");
+		System.out.println("sucess==" + successCount.textContent().trim());
+		return this;
+	}
+
+	public SBI_BulkRequestPage verifySuccessCount_datagrid() {
+		Locator successCount = page.locator("td.cdk-column-successRecordCount mat-label").first();
+		verifyRecordCount(successCount, "Success record count", "Success record count post upload");
+		System.out.println("sucess==" + successCount.textContent().trim());
+		return this;
+	}
+
+	public SBI_BulkRequestPage verifyCount_QC() {
+
+	    int maxRetries = 10;
+	    String fileName = getInputValue("file_path").replace(".txt", "");
+
+	    try {
+	        // --- Initial check: success count visible immediately? ---
+	        Locator successCount = page.locator("td.cdk-column-successRecordCount mat-label");
+
+	        page.waitForLoadState(LoadState.NETWORKIDLE);
+	        successCount.waitFor(new Locator.WaitForOptions()
+	            .setTimeout(25000)
+	            .setState(WaitForSelectorState.VISIBLE));
+
+	        if (successCount.isVisible()) {
+	            System.out.println("Success count visible on first load");
+	            verifyRecordCount(successCount, "Success record count", "Success record count post upload");
+	            verifyFailureCount();
+	            clickCloseButton();
+	            setupDirectories_and_Download_Validation_Report();
+	            return this;
+	        }
+
+	    } catch (TimeoutError e) {
+	        System.out.println("Success count not visible. File is still processing. Entering poll mode...");
+	    }
+	    clickCloseButton();
+	    // --- Retry loop: check for file name visibility ---
+	    for (int attempt = 1; attempt <= maxRetries; attempt++) {
+	        try {
+	            System.out.println("Retry attempt " + attempt + " of " + maxRetries + " — waiting 20 seconds...");
+	            sleep(30000);
+
+	            // Navigate back and search
+	            clickBase(page.getByText("Single request"), "click single");
+	            clickBase(page.getByText("Bulk request"), "click bulk");
+	            clickSearchBox();
+	            enterTextBase(
+	                page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")),
+	                fileName,
+	                "SearchBox enter file name"
+	            );
+	            clickSearchButton();
+	            page.waitForLoadState(LoadState.NETWORKIDLE);
+
+	            // Check if file name is visible in the grid
+	            Locator fileNameLocator = page.getByText(fileName);
+
+	            try {
+	                fileNameLocator.waitFor(new Locator.WaitForOptions()
+	                    .setTimeout(15000)
+	                    .setState(WaitForSelectorState.VISIBLE));
+
+	                if (fileNameLocator.isVisible()) {
+	                    System.out.println("File name found on attempt " + attempt);
+	                    setupDirectories_and_Download_Validation_Report();
+	                    return this;
+	                }
+
+	            } catch (TimeoutError te) {
+	                System.out.println("File name not visible on attempt " + attempt);
+	            }
+
+	            if (attempt == maxRetries) {
+	                System.out.println("File name not found after " + maxRetries + " retries.");
+	                logger.logInfo("", "verifyCount_QC: File not found after " + maxRetries + " retries");
+	            }
+
+	        } catch (Exception e) {
+	            System.out.println("Error on retry attempt " + attempt + ": " + e.getMessage());
+	            logger.logInfo("", "verifyCount_QC retry error: " + e.getMessage());
+	        }
+	    }
+
+	    return this;
+	}
+	public SBI_BulkRequestPage verifyFailureCount() {
+		Locator successCount = page.locator("td.cdk-column-failureRecordCount mat-label");
+		verifyRecordCount(successCount, "Failure record count", "Failure record count post upload");
+		System.out.println("Failure==" + successCount.textContent().trim());
+		return this;
+	}
+	public SBI_BulkRequestPage verifyFailureCount_data_grid() {
+		Locator successCount = page.locator("td.cdk-column-failureRecordCount mat-label").first();
+		verifyRecordCount(successCount, "Failure record count", "Failure record count post upload");
+		System.out.println("Failure==" + successCount.textContent().trim());
+		return this;
+	}
+	public SBI_BulkRequestPage clickFailureCount() {
+		clickBase(page.getByRole(AriaRole.COLUMNHEADER, new Page.GetByRoleOptions().setName("Failure count")),
+				"Click Failure count");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickCloseButton() {
+		clickBase(page.locator("button mat-icon[data-mat-icon-name='cross-icon-default']"), "Click close button");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickFileName() {
+		clickBase(page.getByText(getInputValue("file_name")), "Click file name");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickSearchbox() {
+		clickSearchBox();		
+		enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")),
+				getInputValue("file_path").replace(".txt", ""), "SearchBox");
+		//page.keyboard().press("Tab");
+		// sleep(5000);
+		//clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search")), "Click Search");
+		sleep(2000);
+		return this;
+	}
+
+	public SBI_BulkRequestPage verifyRecord() {
+		verifySuccess(page.getByText(getInputValue("file_path")), getInputValue("file_path"), "verify file upload");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickFileCheckBox() {
+
+		page.locator("tr.mat-mdc-row").filter(new Locator.FilterOptions().setHasText(getInputValue("file_path")))
+				.locator("mat-checkbox").first().click(new Locator.ClickOptions().setForce(true));
+
+		// checkboxBase(
+		// page.locator("tr.mat-mdc-row mat-checkbox
+		// input.mdc-checkbox__native-control") .first(), "Click file chcekbox");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickApprove() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Approve")), "Click Approve");
+		return this;
+	}
+
+	public SBI_BulkRequestPage enterApproverComments() {
+		enterTextBase(
+				page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Enter comments (Optional)")),
+				"Approved", "enter Approver Comments");
+		return this;
+	}
+
+	public SBI_BulkRequestPage clickConfirm() {
+		clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Confirm")), "Click Confirm");
+		return this;
+	}
+
+	public SBI_BulkRequestPage verifyApproveSuccess() {
+		verifySuccess(page.getByText("The bulk request has been"), "The bulk request has been approved successfully.",
+				"verify Approve Success");
+		return this;
+	}
+
+	public SBI_BulkRequestPage verifyPanEmbossSuccess() {
+		verifySuccess(page.getByText("Batch processing for PAN"),
+				"Batch processing for PAN completed, Scheduler will generate the emboss.",
+				"PAN & Emboss generation Success");
+		return this;
+	}
+	
+	public SBI_BulkRequestPage clickSchedulerMenu() {
+		sleep(2000);
+        clickBase(page.locator("div").filter(new Locator.FilterOptions().setHasText("Scheduler")).nth(3), 
+                  "Click Scheduler Menu");
+        return this;
+    }
+
+    public SBI_BulkRequestPage clickJobSchedulerLink() {
+        clickBase(page.getByRole(AriaRole.LINK, new Page.GetByRoleOptions().setName("Job scheduler and alerts")), 
+                  "Click Job Scheduler and Alerts Link");
+        return this;
+    }
+
+    public SBI_BulkRequestPage clickSearchBox() {
+        clickBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                  "Click Search Box");
+        return this;
+    }
+
+    public SBI_BulkRequestPage enterSearchTerm() {
+        enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                     "caf", "Enter Search Term");
+        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+        return this;
+    }
+    
+    public SBI_BulkRequestPage enterSearchTerm_customeronboarding() {
+        enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                     "CUSTOMER ONBOARD FILE PROCESS", "Enter Search Term");
+        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+        return this;
+    }
+    public SBI_BulkRequestPage enterSearchTermNpcardGeneration() {
+        enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                     "NPcards generation", "Enter Search Term");
+        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+        return this;
+    }
+    public SBI_BulkRequestPage enterSearchTermNpEmbossGeneration() {
+        enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                     "NP Emboss generation", "Enter Search Term");
+        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+        return this;
+    }
+    public SBI_BulkRequestPage clickSearchButton() {
+    	page.keyboard().press("Tab");
+    	sleep(5000);
+        clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Search")), 
+                  "Click Search Button");
+        sleep(2000);
+        return this;
+    }
+
+    // CAF Addition Methods
+    public SBI_BulkRequestPage clickCAFAddition() {
+        clickBase(page.getByText("CAF Addition").first(), "Click CAF Addition");
+        return this;
+    }
+    public SBI_BulkRequestPage clickCustomerOnboardingScheduler() {
+        clickBase(page.getByText("CUSTOMER ONBOARD FILE PROCESS").first(), "Click CUSTOMER ONBOARD FILE PROCESS");
+        return this;
+    }
+    public SBI_BulkRequestPage click_NPcards_generation() {
+    	
+        clickBase(page.getByText("NPcards generation").first(), "Click NPcards generation");
+        return this;
+    }
+    public SBI_BulkRequestPage clickApproveButton() {
+        clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Approve")), 
+                  "Click Approve Button");
+        return this;
+    }
+    
+    public SBI_BulkRequestPage clickConfirmButton() {
+        clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Confirm")), 
+                  "Click Confirm Button");
+        return this;
+    }
+
+    public SBI_BulkRequestPage verifyApprovalSuccessMessage() {
+        verifySuccess(page.getByText("Schedular name \"CAF Addition\" is approved sucessfully"), 
+                      "Schedular name \"CAF Addition\" is approved sucessfully", 
+                      "Verify Approval Success Message");
+        return this;
+    }
+    public SBI_BulkRequestPage verifyApprovalSuccessMessageCO() {
+        verifySuccess(page.getByText("Schedular name \"CUSTOMER ONBOARD FILE PROCESS\" is approved sucessfully"), 
+                      "Schedular name \"CUSTOMER ONBOARD FILE PROCESS\" is approved sucessfully", 
+                      "Verify Approval Success Message");
+        return this;
+    }
+    
+
+    public SBI_BulkRequestPage verifyApprovalSuccessMessageNPCardsGeneration() {
+        verifySuccess(page.getByText("Schedular name \"NPcards generation\" is approved sucessfully"), 
+                      "Schedular name \"NPCards Generation\" is approved sucessfully", 
+                      "Verify Approval Success Message NPcards generation");
+        return this;
+    }
+
+    public SBI_BulkRequestPage clickEditButton() {
+        clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Edit")), 
+                  "Click Edit Button");
+        return this;
+    }
+    public SBI_BulkRequestPage clickStartTime() {
+        clickBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Start time")), 
+                  "Click Start Time");
+        return this;
+    }
+    public SBI_BulkRequestPage fillStartTime() {
+        Page currentPage = WebDriverUtil.getPage();
+        Locator startTimeBox = currentPage.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Start time"));
+        startTimeBox.fill(calculateFutureTime(2));
+        return this;
+    }
+    private String calculateFutureTime(int minutesToAdd) {
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.of("Asia/Kolkata"));
+        ZonedDateTime futureTime = now.plusMinutes(minutesToAdd);
+        return futureTime.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+    }
+
+    public SBI_BulkRequestPage clickContinueButton() {
+        clickBase(page.getByRole(AriaRole.BUTTON, new Page.GetByRoleOptions().setName("Continue")), 
+                  "Click Continue Button");
+        sleep(2000);
+        return this;
+    }
+    public SBI_BulkRequestPage verifySchedulerNameMessage() {
+        verifySuccess(page.getByText("The scheduler name \"CAF"), 
+                      "The scheduler name \"CAF", 
+                      "Verify Scheduler Name Message");
+        return this;
+    }
+    public SBI_BulkRequestPage verifySchedulerNameMessageCO() {
+        verifySuccess(page.getByText("The scheduler name \"CUSTOMER ONBOARD FILE PROCESS"), 
+                      "The scheduler name \"CUSTOMER ONBOARD FILE PROCESS", 
+                      "Verify Scheduler Name Message");
+        return this;
+    }
+    public SBI_BulkRequestPage verifySchedulerNameMessageNPCardsGeneration() {
+        verifySuccess(page.getByText("The scheduler name \"NPcards generation"), 
+                      "The scheduler name \"NPCards Generation\" is updated and sent for approval.", 
+                      "Verify Scheduler Name Message NPcards generation");
+        return this;
+    }
+
+    public SBI_BulkRequestPage closeDialog() {
+        clickBase(page.getByRole(AriaRole.BUTTON).filter(new Locator.FilterOptions().setHasText("close")), 
+                  "Close Dialog");
+        return this;
+    }
+    
+    public SBI_BulkRequestPage validate_CAF_Generation() {
+    	try {
+    	api_sbi_CAF_file_generation_validator(getInputValue("file_path"));
+    	}catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    	return this;
+    }
+    public SBI_BulkRequestPage token_fetch() {
+    	try {
+			String token =getToken1();
+			System.out.println("fetched token ===");
+			System.out.println(token);
+		} catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+        return this;
+    }
+	public static String getInputValue(String key) {
+		Object value = data.get(key);
+		return value != null ? value.toString() : null;
+	}
+
+	public static String getInput(String key) {
+		Object sectionObj = data.get(section);
+		if (sectionObj instanceof Map) {
+			Map<String, Object> sectionMap = (Map<String, Object>) sectionObj;
+			Object value = sectionMap.get(key);
+			return value != null ? value.toString() : null;
+		}
+		return null;
+	}
+
+	public static List<String> readInputFile(String filename) {
+	    List<String> customerIds = new ArrayList<>();
+
+	    try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+	        String line;
+	        int lineNum = 0;
+
+	        while ((line = reader.readLine()) != null) {
+	            lineNum++;
+
+	            String trimmedLine = line.trim();
+
+	            // Skip header, footer, and empty lines
+	            if (trimmedLine.isEmpty() || trimmedLine.startsWith("TOTAL:") || trimmedLine.startsWith("ENDOFFILE")) {
+	                continue;
+	            }
+
+	            // Split by '^' delimiter
+	            String[] fields = trimmedLine.split("\\^");
+
+	            // Check if we have at least 3 fields
+	            if (fields.length >= 3) {
+	                String customerId = fields[2].trim();
+	                if (!customerId.isEmpty()) {
+	                    customerIds.add(customerId);
+	                }
+	            } else {
+	                System.out.println("Warning: Line " + lineNum + " has insufficient fields: " + line);
+	            }
+	        }
+
+	    } catch (IOException e) {
+	        System.out.println("Error reading input file: " + e.getMessage());
+	        return null;
+	    }
+
+	    return customerIds;
+	}
+
+	private static void traverseAllPagesAndDownload(Page page, Pattern embossZipPattern) {
+	    try {
+	        while (true) {
+	            page.waitForSelector("//table//tr[contains(@class,'mat-mdc-row')]");
+
+	            Locator rows = page.locator("//table//tr[contains(@class,'mat-mdc-row')]");
+	            int rowCount = rows.count();
+
+	            for (int i = 0; i < rowCount; i++) {
+	                Locator row = rows.nth(i);
+	                String fileName = row.locator("xpath=.//td[contains(@class,'mat-column-name')]//mat-label")
+	                        .innerText().trim();
+
+	                if (embossZipPattern.matcher(fileName).matches()) {
+	                    System.out.println("⬇ Downloading: " + fileName);
+	                    Locator downloadButton = row
+	                            .locator("xpath=.//td[contains(@class,'mat-column-action')]//button");
+
+	                    Download download = page.waitForDownload(downloadButton::click);
+	                    download.saveAs(Paths.get(DOWNLOAD_DIR, fileName));
+	                    ExtentManager.getExtentTest().log(Status.PASS,
+	                            "Emboss File download successful<br/>" +
+	                            "File: <b>" + fileName + "</b><br/>" +
+	                            "Location: <b>" + DOWNLOAD_DIR + "</b>");
+	                }
+	            }
+
+	            // Check if next page arrow is active
+	            Locator nextArrow = page.locator("//mat-icon[@data-mat-icon-name='chevron-right']"
+	                    + "/ancestor::div[contains(@class,'arrow') and contains(@class,'active')]");
+
+	            if (nextArrow.count() == 0) {
+	                ExtentManager.getExtentTest().log(Status.PASS,
+	                        "All pages traversed. No more active next page arrow.");
+	                break;
+	            }
+
+	            ExtentManager.getExtentTest().log(Status.PASS,
+	                    "Current page completed, navigating to next page...");
+	            nextArrow.first().click();
+	            page.waitForTimeout(2000);
+	        }
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        ExtentManager.getExtentTest().log(Status.FAIL, "Emboss File download failed<br/>" + e.getMessage());
+	    }
+	}
+
+	private static void extractAndOrganize(String todayReadable) throws Exception {
+		Path outputFolder = Paths.get(OUTPUT_DIR, "emboss-" + todayReadable);
+		Files.createDirectories(outputFolder);
+
+		try (Stream<Path> files = Files.list(Paths.get(DOWNLOAD_DIR))) {
+			files.filter(p -> p.toString().endsWith(".zip")).forEach(zip -> {
+				try {
+					unzip(zip, outputFolder);
+				} catch (Exception e) {
+					e.printStackTrace();
+					ExtentManager.getExtentTest().log(Status.FAIL,
+							"Emboss File Extract & oraganise failed : <br\\>" + e.getMessage());
+				}
+			});
+		} catch (Exception e) {
+			e.printStackTrace();
+			ExtentManager.getExtentTest().log(Status.FAIL,
+					"Emboss File Extract & oraganise failed : <br\\>" + e.getMessage());
+		}
+
+	}
+
+	private static void unzip(Path zipFile, Path outputDir) throws Exception {
+		try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile.toFile()))) {
+			ZipEntry entry;
+			while ((entry = zis.getNextEntry()) != null) {
+				if (!entry.getName().endsWith(".txt")) {
+					continue;
+				}
+				Path targetFile = outputDir.resolve(Paths.get(entry.getName()).getFileName());
+				try (OutputStream os = Files.newOutputStream(targetFile)) {
+					zis.transferTo(os);
+				}
+			}
+		}
+	}
+
+	public static void cleanDirectory(String dirPath) {
+		Path directory = Paths.get(dirPath);
+
+		if (!Files.exists(directory)) {
+			System.out.println("Directory does not exist: " + dirPath);
+			return;
+		}
+
+		try (Stream<Path> paths = Files.walk(directory)) {
+			paths.filter(Files::isRegularFile).forEach(path -> {
+				try {
+					Files.deleteIfExists(path);
+					System.out.println("Deleted file: " + path);
+				} catch (IOException e) {
+					System.err.println("Failed to delete: " + path);
+				}
+			});
+		} catch (IOException e) {
+			System.err.println("Error cleaning directory: " + dirPath);
+		}
+	}
+
+	private static void downloadFirstRowFile(Page page, String DOWNLOAD_DIR) {
+	    try {
+	        // Wait for at least one row
+	        page.waitForSelector("//table//tr[contains(@class,'mat-mdc-row')]");
+
+	        // Select FIRST row only
+	        Locator firstRow = page.locator("(//table//tr[contains(@class,'mat-mdc-row')])[1]");
+
+	        // Get file name text
+	        String fileName = firstRow.locator("xpath=.//td[contains(@class,'mat-column-fileName')]//mat-label")
+	                .innerText().trim();
+
+	        System.out.println("⬇ Downloading from first row: " + fileName);
+
+	        // Click menu trigger
+	        Locator menuButton = firstRow.locator("xpath=.//button[contains(@class,'mat-mdc-menu-trigger')]");
+	        menuButton.click();
+
+	        // Wait for menu item to be visible
+	        Locator downloadAll = page.getByRole(AriaRole.MENUITEM, new Page.GetByRoleOptions().setName("All"));
+	        downloadAll.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE).setTimeout(5000));
+
+	        // Download
+	        Download download = page.waitForDownload(downloadAll::click);
+
+	        // Save to directory
+	        Path dirPath = Paths.get(DOWNLOAD_DIR);
+	        download.saveAs(dirPath.resolve(download.suggestedFilename()));
+
+	        // Report
+	        ExtentManager.getExtentTest().log(Status.PASS,
+	                "Download successful from first row<br/>" +
+	                "File: <b>" + fileName + "</b><br/>" +
+	                "Location: <b>" + DOWNLOAD_DIR + "</b>");
+
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        ExtentManager.getExtentTest().log(Status.FAIL, "First row download failed<br/>" + e.getMessage());
+	    }
+	}
+	
+	public SBI_BulkRequestPage clickInstantWearableNPcards() {
+		sleep(1000);
+		clickBase(page.locator("label").filter(new Locator.FilterOptions().setHasText("Instant/ Wearable card")), "Click Instant/ Wearable card radio button");
+		return this;
+	}
+
+	public SBI_BulkRequestPage enterSearchboxForNp() {
+		enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")),
+				getInputValue("file_path").replace(".txt", ""), "SearchBox");
+		 page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+		return this;
+	}
+	public SBI_BulkRequestPage enterSearchTermCustVendorAllocation() {
+        enterTextBase(page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")), 
+                     "Cust Vendor", "Enter Search Term");
+        page.getByRole(AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName("Search...")).press("Enter");;
+        return this;
+    }
+	public SBI_BulkRequestPage click_CustVendorAllocation() {
+    	
+        clickBase(page.getByText("CUST VENDOR RATIO ALLOCATION").first(), "CustVendorAllocation");
+        return this;
+    }
+	
+	public SBI_BulkRequestPage verifySchedulerNameMessageCustVendorRatioAllocation() {
+        verifySuccess(page.getByText("The scheduler name \"CUST VENDOR RATIO ALLOCATION\" is updated"), 
+                      "The scheduler name \"CUST VENDOR RATIO ALLOCATION\" is updated", 
+                      "Verify Scheduler Name Message CUST VENDOR RATIO ALLOCATION");
+        return this;
+    }
+	 public SBI_BulkRequestPage verifyApprovalSuccessMessageCustVendorRatioAllocation() {
+	        verifySuccess(page.getByText("Schedular name \"CUST VENDOR RATIO ALLOCATION\" is approved sucessfullyclose"), 
+	        			"Schedular name \"CUST VENDOR RATIO ALLOCATION\" is approved sucessfullyclose", 
+	                      "Verify Approval Success Message CustVendorRatioAllocation");
+	        return this;
+	    }
+
+	 public SBI_BulkRequestPage click_Emboss_generation() {
+	    	
+	        clickBase(page.getByText("NP Emboss generation").first(), "Click NP Emboss generation");
+	        return this;
+	    }
+	 public SBI_BulkRequestPage verifySchedulerNameMessageNPEmbossGeneration() {
+	        verifySuccess(page.getByText("The scheduler name \"NP Emboss generation"), 
+	                      "The scheduler name \"NP Emboss Generation\" is updated and sent for approval.", 
+	                      "Verify Scheduler Name Message NP Emboss generation");
+	        return this;
+	    }
+	 public SBI_BulkRequestPage verifyApprovalSuccessMessageNPEmbossGeneration() {
+	        verifySuccess(page.getByText("Schedular name \"NP Emboss generation\" is approved sucessfullyclose"), 
+	        		"Schedular name \"NP Emboss Generation\" is approved sucessfullyclose", 
+	                      "Verify Approval Success Message NP Emboss Generation");
+	        return this;
+	    }
+	public static String getInput(String section, String key) {
+		Object sectionObj = data.get(section);
+		if (sectionObj instanceof Map) {
+			Map<String, Object> sectionMap = (Map<String, Object>) sectionObj;
+			Object value = sectionMap.get(key);
+			return value != null ? value.toString() : null;
+		}
+		return null;
+	}
+
+	
+	
+}

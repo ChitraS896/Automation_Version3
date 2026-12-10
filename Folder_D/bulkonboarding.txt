@@ -1,0 +1,237 @@
+package com.fss.aut.sbi.test;
+
+
+import java.util.ArrayList;
+
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeSuite;
+import org.testng.annotations.Listeners;
+import org.testng.annotations.Test;
+
+import com.fss.aut.sbi.pages.SBI_BulkRequestPage;
+import com.fss.aut.sbi.pages.SBI_LoginPage;
+import com.jira.annotation.JiraTestCase;
+import com.jira.annotation.JiraTestCases;
+
+@Listeners({ aut.util.base.ExtentTestListener.class,aut.util.base.LiveDashboardListener.class })
+public class Personalised_Cards_Onboarding_E2E extends SBI_BulkRequestPage {
+	List<String> embossfiles_raw = new ArrayList<>();
+	@Test(enabled = true, priority = 1, groups = { "Smoke", "Sanity", "Regression" })
+	//@JiraTestCase({ "ACMS-23438" })
+	public void cardGenerateor() {
+		generate_PersonalisedCards();
+	}
+
+	@Test(enabled = true, priority = 2, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void setup() {
+		init();
+		DCMS_Login login = new DCMS_Login();
+		login.setup();
+		login.makerLoginSBI();
+		initbrowser();
+
+	}
+
+	@Test(enabled = true, priority = 3, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void bulkRequestUploadMaker() {
+		try {
+			clickCardIssuance().clickCustomerOnboarding().clickBulkRequest().clickUploadButton().clickUploadNewFile()
+					.clickBrowseFileupload().clickSendForApproval().verifyFileAndCounts();
+					
+			DCMS_Login login = new DCMS_Login();
+			login.initbrowserinstance();
+			login.logoutcms();
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	@Test(enabled = true, priority = 4, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void bulkRequestApproveChecker() {
+		try {
+			DCMS_Login login = new DCMS_Login();
+			login.setup();
+			login.initbrowserinstance();
+			login.checkerLoginSBI();
+			sleep(2000);
+			initbrowser();
+			clickCardIssuance().clickCustomerOnboarding().clickBulkRequest().clickSearchbox().verifyRecord().clickSearchButton()
+					.clickFileCheckBox().clickApprove().enterApproverComments().clickConfirm().verifyApproveSuccess();
+
+			login.initbrowserinstance();
+			login.logoutcms();
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	@Test(enabled = true, priority = 5, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void validateCustomerOnboarding() {
+		try {
+			validate_onboardedfiles();
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	
+
+	@Test(enabled = true, priority = 6, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void panAndEmbossGeneration() {
+		try {
+			DCMS_Login login = new DCMS_Login();
+			 login.setup();
+			login.initbrowserinstance();
+			login.makerLoginSBI();
+			initbrowser();
+			clickCardIssuance().clickpanandEmbossgeneration().customerIdwisePanandEmbossGeneration();
+			login.initbrowserinstance();
+			login.logoutcms();
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	@Test(enabled = true, priority = 7, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void validatePanGeneration() {
+		try {
+			validate_PanGeneration();
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	@Test(enabled = true, priority = 8, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void validateEmbossFileGeneration() {
+		try {
+			embossfiles_raw=validate_Emboss_FileGeneration();
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	@Test(enabled = true, priority = 9, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void downloadEmbossFile() {
+		try {
+			DCMS_Login login = new DCMS_Login();
+			login.setup();
+			login.initbrowserinstance();
+			login.makerLoginSBI();
+			initbrowser();
+			clickFiles().clickTodaysDate().setupDirectories_and_Download_ExtractEmbossFiles();
+			login.initbrowserinstance();
+			login.logoutcms();
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	@Test(enabled = true, priority = 10, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void validate_Generated_EmbossFile() {
+		try {
+			parse_validate_compare_Generated_EmbossFiles();
+
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+	
+	
+	@Test(enabled = true, priority = 11, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void schedule_CAF_Generation_maker() {
+		try {
+			DCMS_Login login = new DCMS_Login();
+			login.setup();
+			login.initbrowserinstance();
+			login.makerLoginSBI();
+			initbrowser();
+			clickSchedulerMenu().clickJobSchedulerLink()
+			.clickSearchBox()
+            .enterSearchTerm()
+            .clickSearchButton()
+            .clickCAFAddition()
+            .clickEditButton()
+            .clickStartTime()
+            .fillStartTime()
+            .clickContinueButton()
+            .clickSendForApproval()
+            .verifySchedulerNameMessage()
+			;
+			login.initbrowserinstance();
+			login.logoutcms();
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+	
+	@Test(enabled = true, priority = 12, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void schedule_CAF_Generation_checker() {
+		try {
+			DCMS_Login login = new DCMS_Login();
+			//login.setup();
+			login.initbrowserinstance();
+			login.checkerLoginSBI();
+			initbrowser();
+			clickSchedulerMenu().clickJobSchedulerLink()
+			.clickSearchBox()
+            .enterSearchTerm()
+            .clickSearchButton()
+            .clickCAFAddition()
+            .clickApproveButton()
+            .clickConfirmButton()
+            .verifyApprovalSuccessMessage();
+			;
+			login.initbrowserinstance();
+			login.logoutcms();
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+
+	@Test(enabled = true, priority = 13, groups = { "Smoke", "Sanity", "Regression" })
+	
+	public void validate_CAF_Generation_ISO_Req_Res() {
+		try {
+			sleep(480000);
+			DCMS_Login login = new DCMS_Login();
+			login.setup();
+			login.initbrowserinstance();
+			login.makerLoginSBI();
+			initbrowser();
+			validate_CAF_Generation();
+			
+			login.initbrowserinstance();
+			login.logoutcms();
+		} catch (Exception e) {
+			logger.logError("", e.toString());
+		}
+	}
+	
+	@AfterSuite
+	public void teardown() {
+		tearDown();
+
+	}
+
+}
